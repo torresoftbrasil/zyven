@@ -1,0 +1,21 @@
+:host .impl-marco-anexos{display:grid;gap:8px;margin:5px 0 16px 12px;padding:11px 0 0;border-top:1px solid #7be8ff22}
+:host .impl-marco-anexos-title{display:flex;align-items:center;justify-content:space-between;gap:8px;color:#9ddce5;font:9px monospace;letter-spacing:.09em}
+:host .impl-marco-anexos-title small{color:#779ca8;font:9px monospace}
+:host .impl-marco-anexos-actions{display:grid;grid-template-columns:1fr;gap:7px}
+:host .impl-marco-anexo-action{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;margin:0;padding:9px 10px;overflow:hidden;border:1px solid #72d9eb55;border-radius:7px;background:#10303b;color:#b9edf2;text-align:center;font:9px monospace;letter-spacing:.04em;cursor:pointer}
+:host .impl-marco-anexo-action:hover{border-color:#78e5f5a0;background:#17404b}
+:host .impl-marco-anexo-action input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+:host .impl-marco-anexo-action:focus-within{outline:2px solid #a4f7ff;outline-offset:2px}
+:host .impl-marco-documento{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;min-height:44px;padding:8px 10px;overflow-wrap:anywhere;border:1px solid #72d9eb33;border-radius:7px;background:#0d2832;color:#b9edf2;text-align:left;text-decoration:none;font:11px Manrope,Arial,sans-serif;cursor:pointer}
+:host .impl-marco-documento span{flex:none;color:#8bbbc7;font:9px monospace}
+@media(min-width:520px){:host .impl-marco-anexos-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:900px){:host .impl-marco-anexos-actions{grid-template-columns:repeat(3,minmax(0,1fr))}}
+:host .impl-marco-anexos-actions{position:relative;display:block}
+:host .impl-marco-anexo-action{width:100%}
+:host .impl-anexo-menu{position:absolute;z-index:20;top:calc(100% + 6px);left:0;right:0;display:grid;gap:4px;padding:7px;border:1px solid #86e6f06b;border-radius:9px;background:#0b202a;box-shadow:0 16px 35px #000b;animation:impl-menu-in .2s ease both}
+:host .impl-anexo-menu label,:host .impl-anexo-menu button{position:relative;display:flex;align-items:center;min-height:44px;margin:0;padding:10px;border:0;border-radius:6px;background:transparent;color:#d4eef2;text-align:left;font:11px Manrope,Arial,sans-serif;cursor:pointer}
+:host .impl-anexo-menu label:hover,:host .impl-anexo-menu button:hover{background:#66dbe922}
+:host .impl-anexo-menu input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+@keyframes impl-menu-in{from{opacity:0;transform:translateY(-7px) scale(.98)}to{opacity:1;transform:none}}
+:host .impl-project-nav,:host .impl-modules,:host .impl-matrix-scroll,:host .impl-drawer-scroll{scrollbar-width:none;-ms-overflow-style:none}
+:host .impl-project-nav::-webkit-scrollbar,:host .impl-modules::-webkit-scrollbar,:host .impl-matrix-scroll::-webkit-scrollbar,:host .impl-drawer-scroll::-webkit-scrollbar{display:none}

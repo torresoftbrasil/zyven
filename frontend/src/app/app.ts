@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, computed, effect, HostListener, NgZone, OnDestroy, signal, untracked } from '@angular/core';
+import { AfterViewInit, Component, computed, effect, HostListener, NgZone, OnDestroy, signal, untracked, viewChild } from '@angular/core';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { HttpErrorResponse } from '@angular/common/http';
 import { VoiceWaveform } from './shared/voice-waveform/voice-waveform';
@@ -11,8 +11,14 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { PasskeyApi } from './core/autenticacao/passkey-api';
 import { Notificacao, NotificacaoApi, PreferenciasNotificacao } from './notificacao/notificacao-api';
 import { NucleoVisual } from './shared/nucleo-visual';
+import { Implantacoes } from './implantacao/implantacoes';
+import { ImplantacaoApi, ItemTrabalhoImplantacao } from './implantacao/implantacao-api';
+import { ImplantacaoMatrizApi, ProjetoMatriz } from './implantacao/implantacao-matriz-api';
+import { DocumentScannerComponent } from './shared/document-scanner/document-scanner';
+import { ZyvenDate } from './shared/zyven-date/zyven-date';
+import { ZyvenSelect, ZyvenOption } from './shared/zyven-select/zyven-select';
 
-type ModuloId = 'inicio' | 'financeiro' | 'academia' | 'agenda' | 'tarefas' | 'integracoes';
+type ModuloId = 'inicio' | 'financeiro' | 'academia' | 'agenda' | 'tarefas' | 'integracoes' | 'implantacoes';
 
 interface Modulo { id: ModuloId; codigo: string; nome: string; }
 interface Metrica { rotulo: string; valor: string; detalhe: string; }
@@ -21,11 +27,12 @@ interface MensagemChat { papel: 'usuario' | 'zyven'; texto: string; }
 
 @Component({
   selector: 'app-root',
-  imports: [VoiceWaveform, ReactiveFormsModule],
+  imports: [VoiceWaveform, ReactiveFormsModule, Implantacoes, DocumentScannerComponent, ZyvenDate, ZyvenSelect],
   templateUrl: './app.html',
-  styleUrls: ['./app.css', './bento.css', './academia/academia.css'],
+  styleUrls: ['./app.css', './bento.css', './academia/academia.css', './implantacao/implantacao-layout.css', './chat-transition.css', './implantacao/scanner-overlay.css'],
 })
 export class App implements AfterViewInit, OnDestroy {
+  readonly implantacoes = viewChild(Implantacoes);
   readonly modulos: Modulo[] = [
     { id: 'inicio', codigo: '01', nome: 'Início' },
     { id: 'financeiro', codigo: '02', nome: 'Financeiro' },
@@ -33,6 +40,7 @@ export class App implements AfterViewInit, OnDestroy {
     { id: 'agenda', codigo: '04', nome: 'Agenda' },
     { id: 'tarefas', codigo: '05', nome: 'Tarefas' },
     { id: 'integracoes', codigo: '06', nome: 'Integrações' },
+    { id: 'implantacoes', codigo: '07', nome: 'Implantações' },
   ];
   readonly abas = computed(() => this.moduloAtivo() === 'financeiro' ? ['Visão geral', 'Registros', 'Importar OFX'] : this.moduloAtivo() === 'academia' ? ['Treinar', 'Importar texto', 'Importar fotos'] : ['Visão geral', 'Registros', 'Análises']);
   readonly grafico = [42, 58, 49, 76, 61, 86];
@@ -51,6 +59,7 @@ export class App implements AfterViewInit, OnDestroy {
   readonly respostaTexto = computed(() => this.respostaComando() || this.geminiLive.erro() || this.geminiLive.respostaTexto());
   readonly comando = new FormControl('', { nonNullable: true });
   readonly chatAberto = signal(false);
+  readonly chatFechando = signal(false);
   readonly mensagensChat = signal<MensagemChat[]>([]);
   readonly proximoTreino = computed(() => [...this.treinos()].sort((a, b) => a.data.localeCompare(b.data)).find(treino => treino.data >= new Date().toISOString().slice(0, 10)) ?? null);
   readonly agora = signal(new Date());
@@ -90,6 +99,16 @@ export class App implements AfterViewInit, OnDestroy {
   readonly preferenciasNotificacao = signal<PreferenciasNotificacao | null>(null);
   readonly notificacoesPendentes = computed(() => this.notificacoes().filter(item => item.estado === 'PENDENTE'));
   readonly notificacaoMensagem = signal('');
+  readonly pendenciasImplantacao = signal<ItemTrabalhoImplantacao[]>([]);
+  readonly agendaImplantacao = signal<ItemTrabalhoImplantacao[]>([]);
+  readonly projetosImplantacao = signal<ProjetoMatriz[]>([]);
+  readonly implantacoesCarregando = signal(true);
+  readonly implantacoesErro = signal(false);
+  readonly proximoCompromissoImplantacao = computed(() => {
+    const hoje = new Date();
+    const dataLocal = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+    return this.agendaImplantacao().find(item => item.atividade.estado !== 'CONCLUIDA' && item.atividade.dataplanejada && item.atividade.dataplanejada >= dataLocal) ?? null;
+  });
   readonly notificacoesPermitidas = signal(typeof Notification !== 'undefined' && Notification.permission === 'granted');
   readonly importacoesAbertas = signal(false);
   readonly importacoes = signal<ImportacaoFinanceira[]>([]);
@@ -100,6 +119,9 @@ export class App implements AfterViewInit, OnDestroy {
   readonly categorias: { valor: CategoriaFinanceira; rotulo: string }[] = [
     { valor: 'ALIMENTACAO', rotulo: 'Alimentação' }, { valor: 'MORADIA', rotulo: 'Moradia' }, { valor: 'TRANSPORTE', rotulo: 'Transporte' }, { valor: 'SAUDE', rotulo: 'Saúde' }, { valor: 'LAZER', rotulo: 'Lazer' }, { valor: 'ASSINATURAS', rotulo: 'Assinaturas' }, { valor: 'EDUCACAO', rotulo: 'Educação' }, { valor: 'COMPRAS', rotulo: 'Compras' }, { valor: 'TARIFAS', rotulo: 'Tarifas' }, { valor: 'TRANSFERENCIAS', rotulo: 'Transferências' }, { valor: 'RECEITAS', rotulo: 'Receitas' }, { valor: 'OUTROS', rotulo: 'Outros' },
   ];
+  readonly opcoesCategoria: ZyvenOption[] = this.categorias.map(item => ({ value: item.valor, label: item.rotulo }));
+  readonly categoriaRegra = signal('');
+  readonly dataRegistro = signal('');
   readonly autenticado = signal(false);
   readonly acessoCarregando = signal(true);
   readonly autenticando = signal(false);
@@ -124,6 +146,7 @@ export class App implements AfterViewInit, OnDestroy {
   private readonly clockInterval: number;
   private readonly notificacaoInterval: number;
   private importacaoInterval?: number;
+  private chatFecharTimer?: number;
   private focoFrame = 0;
   private orbitaFrame = 0;
   private nucleoVisual?: NucleoVisual;
@@ -133,16 +156,19 @@ export class App implements AfterViewInit, OnDestroy {
   private readonly pausaInterval: number;
 
   constructor(
-    private readonly geminiLive: GeminiLive,
+    readonly geminiLive: GeminiLive,
     private readonly financeiroApi: FinanceiroApi,
     private readonly autenticacaoApi: AutenticacaoApi,
     private readonly academiaApi: AcademiaApi,
     private readonly sanitizer: DomSanitizer,
     readonly passkeyApi: PasskeyApi,
     private readonly notificacaoApi: NotificacaoApi,
+    private readonly implantacaoApi: ImplantacaoApi,
+    private readonly implantacaoMatrizApi: ImplantacaoMatrizApi,
     readonly audioState: ZyvenAudioState,
     private readonly zone: NgZone,
   ) {
+    effect(() => { if (this.implantacaoApi.revisao() > 0 && this.autenticado()) void this.carregarTrabalhoImplantacao(); });
     effect(() => {
       const resposta = this.respostaTexto();
       if (!resposta || !this.respostaChatPendente) return;
@@ -171,13 +197,14 @@ export class App implements AfterViewInit, OnDestroy {
       confirmarTreinos: () => this.confirmarFotosTreino(),
       moverTreino: (origem, destino) => this.moverTreinoPorVoz(origem, destino),
     });
+    this.geminiLive.definirResumoMatinal(() => this.prepararDadosMatinais());
   }
 
   ngAfterViewInit(): void {
     this.iniciarNucleoVisual();
     if (typeof window.matchMedia !== 'function' || typeof window.requestAnimationFrame !== 'function') return;
     this.zone.runOutsideAngular(() => {
-      const fases: Record<string, number> = { financeiro: 198, academia: -18, agenda: 126, tarefas: 54, integracoes: -90 };
+      const fases: Record<string, number> = { financeiro: 198, academia: -18, agenda: 126, tarefas: 54, integracoes: -90, implantacoes: 270 };
       const movimentoReduzido = window.matchMedia('(prefers-reduced-motion: reduce)');
       let angulo = 0;
       let ultimoTempo = 0;
@@ -230,6 +257,7 @@ export class App implements AfterViewInit, OnDestroy {
     clearInterval(this.notificacaoInterval);
     clearInterval(this.pausaInterval);
     if (this.importacaoInterval) clearInterval(this.importacaoInterval);
+    if (this.chatFecharTimer) clearTimeout(this.chatFecharTimer);
     void this.geminiLive.disconnect();
   }
 
@@ -332,6 +360,8 @@ export class App implements AfterViewInit, OnDestroy {
       this.nucleoVisual = undefined;
       this.autenticado.set(false);
       this.chatAberto.set(false);
+      this.chatFechando.set(false);
+      if (this.chatFecharTimer) clearTimeout(this.chatFecharTimer);
       this.mensagensChat.set([]);
       this.respostaChatPendente = false;
       this.usuario.set('');
@@ -339,7 +369,11 @@ export class App implements AfterViewInit, OnDestroy {
       this.termoRevisao.set('');
       this.previaOfx.set(null);
       this.notificacoes.set([]);
+      this.projetosImplantacao.set([]);
+      this.pendenciasImplantacao.set([]);
+      this.agendaImplantacao.set([]);
       this.cadastroFaceId.set(false);
+      this.geminiLive.limparResumoMatinal();
       void this.geminiLive.disconnect();
     });
   }
@@ -701,19 +735,24 @@ export class App implements AfterViewInit, OnDestroy {
     }
   }
 
-  iniciarVoz(): void {
+  iniciarVoz(opcoes: { cumprimentarAoEntrar?: boolean } = {}): void {
     this.respostaChatPendente = false;
     this.modoEntrada.set('VOZ');
     this.respostaComando.set('');
-    void this.geminiLive.connect('VOZ').catch((erro: unknown) => {
+    void this.geminiLive.connect('VOZ', opcoes).catch((erro: unknown) => {
       this.audioState.status.set('VOZ INDISPONÍVEL');
       const status = erro instanceof HttpErrorResponse ? erro.status : -1;
       this.respostaComando.set(status === 503
-        ? 'A voz precisa da chave Gemini configurada neste ambiente. Você pode usar Digitar para importar OFX.'
+        ? 'A voz precisa da chave Gemini configurada neste ambiente. Você pode usar o chat para importar OFX.'
         : erro instanceof DOMException && erro.name === 'NotAllowedError'
           ? 'Permita o acesso ao microfone no navegador para usar a voz.'
           : 'Não foi possível iniciar a voz. Tente novamente.');
     });
+  }
+
+  alternarVoz(): void {
+    if (this.audioState.listening() || this.audioState.armed()) this.usarTexto();
+    else this.iniciarVoz();
   }
 
   usarTexto(): void {
@@ -722,12 +761,35 @@ export class App implements AfterViewInit, OnDestroy {
     this.respostaComando.set('');
   }
 
-  abrirChat(): void { this.chatAberto.set(true); this.rolarChat(); }
-  fecharChat(): void { this.chatAberto.set(false); }
-  iniciarArrasteNucleo(evento: PointerEvent): void { this.inicioArrasteNucleo = evento.clientY; }
+  abrirChat(): void {
+    if (this.chatFecharTimer) clearTimeout(this.chatFecharTimer);
+    this.chatFecharTimer = undefined;
+    this.chatFechando.set(false);
+    this.chatAberto.set(true);
+    this.rolarChat();
+  }
+  fecharChat(): void {
+    if (!this.chatAberto() || this.chatFechando()) return;
+    this.chatFechando.set(true);
+    this.chatFecharTimer = window.setTimeout(() => {
+      this.chatAberto.set(false);
+      this.chatFechando.set(false);
+      this.chatFecharTimer = undefined;
+    }, 420);
+  }
+  iniciarArrasteNucleo(evento: PointerEvent): void {
+    this.inicioArrasteNucleo = evento.clientY;
+    (evento.currentTarget as HTMLElement).setPointerCapture?.(evento.pointerId);
+  }
   finalizarArrasteNucleo(evento: PointerEvent): void {
-    if (this.inicioArrasteNucleo - evento.clientY > 28) this.abrirChat();
+    if (this.inicioArrasteNucleo - evento.clientY > 32) {
+      this.abrirChat();
+    }
     this.inicioArrasteNucleo = 0;
+  }
+  cancelarArrasteNucleo(): void { this.inicioArrasteNucleo = 0; }
+  teclaEspectro(evento: KeyboardEvent): void {
+    if (evento.key === 'ArrowUp') { evento.preventDefault(); this.abrirChat(); }
   }
   private rolarChat(): void {
     requestAnimationFrame(() => {
@@ -854,8 +916,8 @@ export class App implements AfterViewInit, OnDestroy {
     catch { this.financeiroErro.set('Não foi possível carregar as importações.'); }
   }
 
-  confirmarLancamento(lancamento: LancamentoFinanceiro, evento: Event): void {
-    const categoria = (evento.target as HTMLSelectElement).value as CategoriaFinanceira;
+  confirmarLancamento(lancamento: LancamentoFinanceiro, valor: string): void {
+    const categoria = valor as CategoriaFinanceira;
     if (!categoria) return;
     this.financeiroErro.set('');
     void this.financeiroApi.confirmar(lancamento.id, categoria).then(() => {
@@ -883,6 +945,7 @@ export class App implements AfterViewInit, OnDestroy {
     evento.preventDefault();
     const dados = new FormData(evento.currentTarget as HTMLFormElement);
     this.financeiroErro.set('');
+    if (!dados.get('categoria')) { this.financeiroErro.set('Escolha uma categoria.'); return; }
     void this.aplicarRegraPorVoz(String(dados.get('termo') ?? ''), String(dados.get('descricao') ?? ''), String(dados.get('categoria') ?? ''))
       .catch((erro: unknown) => this.financeiroErro.set(erro instanceof Error ? erro.message : 'Não foi possível aplicar a regra.'));
   }
@@ -892,13 +955,13 @@ export class App implements AfterViewInit, OnDestroy {
   formatarConfianca(confianca: number | null): string { return confianca === null ? '' : ` · ${Math.round(confianca * 100)}%`; }
   private async carregarFinanceiro(): Promise<void> {
     this.financeiroCarregando.set(true);
-    try { const resumo = await this.financeiroApi.resumo(); this.totalLancados.set(resumo.lancados); this.totalPendentes.set(resumo.pendentesrevisao); this.lancamentosPendentes.set(resumo.pendentes); }
+    try { const resumo = await this.financeiroApi.resumo(); this.totalLancados.set(resumo.lancados); this.totalPendentes.set(resumo.pendentesrevisao); this.lancamentosPendentes.set(resumo.pendentes); this.financeiroErro.set(''); }
     catch { this.financeiroErro.set('Não foi possível carregar os lançamentos financeiros.'); }
     finally { this.financeiroCarregando.set(false); }
   }
 
   @HostListener('document:keydown.escape')
-  fecharComEscape(): void { if (this.videoAberto()) this.videoAberto.set(null); else if (this.cadastroFaceId()) this.cadastroFaceId.set(false); else if (this.notificacoesAbertas()) this.notificacoesAbertas.set(false); else if (this.importacoesAbertas()) this.fecharImportacoes(); else if (this.modalAberto()) this.fecharModal(); else if (this.chatAberto()) this.fecharChat(); else this.fecharPainel(); }
+  fecharComEscape(): void { if (this.implantacoes()?.scannerMarco()) this.implantacoes()?.fecharScanner(); else if (this.implantacoes()?.unidadeParaExcluir()) this.implantacoes()?.cancelarExclusaoUnidade(); else if (this.implantacoes()?.documentoAberto()) this.implantacoes()?.fecharDocumento(); else if (this.videoAberto()) this.videoAberto.set(null); else if (this.cadastroFaceId()) this.cadastroFaceId.set(false); else if (this.notificacoesAbertas()) this.notificacoesAbertas.set(false); else if (this.importacoesAbertas()) this.fecharImportacoes(); else if (this.modalAberto()) this.fecharModal(); else if (this.chatAberto()) this.fecharChat(); else this.fecharPainel(); }
 
   abrirNotificacoes(): void { this.notificacoesAbertas.set(true); void this.avaliarNotificacoes(); }
   fecharNotificacoesExterno(evento: MouseEvent): void { if (evento.target === evento.currentTarget) this.notificacoesAbertas.set(false); }
@@ -909,6 +972,38 @@ export class App implements AfterViewInit, OnDestroy {
       this.preferenciasNotificacao.set(preferencias);
       void this.exibirNotificacoesNovas(notificacoes);
     } catch { this.notificacaoMensagem.set('Não foi possível atualizar as notificações.'); }
+  }
+
+  private async prepararDadosMatinais(): Promise<string> {
+    const [avisos, preferencias, treinos, financeiro] = await Promise.allSettled([
+      this.notificacaoApi.avaliar(), this.notificacaoApi.preferencias(),
+      this.academiaApi.listar(), this.financeiroApi.resumo(),
+    ]);
+    const agora = new Date();
+    const hoje = `${agora.getFullYear()}-${String(agora.getMonth() + 1).padStart(2, '0')}-${String(agora.getDate()).padStart(2, '0')}`;
+    const partes = [`DATA LOCAL: ${hoje}.`, 'AGENDA: ainda sem integração de compromissos.'];
+    if (avisos.status === 'fulfilled') {
+      this.notificacoes.set(avisos.value);
+      const pendentes = avisos.value.filter(item => item.estado === 'PENDENTE');
+      partes.push(`AVISOS PENDENTES (${pendentes.length}): ${pendentes.length ? pendentes.slice(0, 10).map(item => `${item.tipo}: ${item.titulo} — ${item.mensagem}`).join('; ') : 'nenhum'}.`);
+    } else partes.push('AVISOS: indisponíveis nesta consulta.');
+    if (preferencias.status === 'fulfilled') {
+      this.preferenciasNotificacao.set(preferencias.value);
+      partes.push(`HIDRATAÇÃO: ${preferencias.value.aguahoje} de ${preferencias.value.aguaalvodiaria} ml registrados hoje.`);
+    } else partes.push('HIDRATAÇÃO: indisponível nesta consulta.');
+    if (treinos.status === 'fulfilled') {
+      this.treinos.set(treinos.value);
+      const hojeTreino = treinos.value.filter(item => item.data === hoje);
+      const proximos = treinos.value.filter(item => item.data > hoje).sort((a, b) => a.data.localeCompare(b.data)).slice(0, 3);
+      partes.push(`TREINO DE HOJE: ${hojeTreino.length ? hojeTreino.map(item => item.titulo).join('; ') : 'nenhum cadastrado'}. PRÓXIMOS: ${proximos.length ? proximos.map(item => `${item.data}: ${item.titulo}`).join('; ') : 'nenhum cadastrado'}.`);
+    } else partes.push('TREINOS: indisponíveis nesta consulta.');
+    if (financeiro.status === 'fulfilled') {
+      this.totalLancados.set(financeiro.value.lancados);
+      this.totalPendentes.set(financeiro.value.pendentesrevisao);
+      this.lancamentosPendentes.set(financeiro.value.pendentes);
+      partes.push(`FINANÇAS: ${financeiro.value.pendentesrevisao} lançamento(s) aguardando revisão; ${financeiro.value.lancados} confirmado(s).`);
+    } else partes.push('FINANÇAS: indisponíveis nesta consulta.');
+    return partes.join('\n');
   }
   salvarMeta(evento: Event): void {
     evento.preventDefault();
@@ -968,14 +1063,28 @@ export class App implements AfterViewInit, OnDestroy {
     this.autenticado.set(true);
     this.mensagensChat.set([{ papel: 'zyven', texto: 'Olá Tuco.' }]);
     requestAnimationFrame(() => this.iniciarNucleoVisual());
-    this.geminiLive.solicitarSaudacaoInicial();
-    this.iniciarVoz();
+    this.geminiLive.aquecerResumoMatinal();
+    this.iniciarVoz({ cumprimentarAoEntrar: true });
     void this.carregarFinanceiro();
     void this.carregarTreinos();
     void this.avaliarNotificacoes();
+    void this.carregarTrabalhoImplantacao();
     const parametros = new URLSearchParams(window.location.search);
     if (parametros.get('acao') === 'agua500') { this.registrarAgua(500); window.history.replaceState(null, '', '/'); }
     else if (parametros.has('notificacoes')) { this.notificacoesAbertas.set(true); window.history.replaceState(null, '', '/'); }
+  }
+
+  private async carregarTrabalhoImplantacao(): Promise<void> {
+    this.implantacoesCarregando.set(true);
+    const [projetos, pendencias, agenda] = await Promise.allSettled([
+      this.implantacaoMatrizApi.listar(), this.implantacaoApi.pendencias(), this.implantacaoApi.agenda(),
+    ]);
+    if (!this.autenticado()) return;
+    this.projetosImplantacao.set(projetos.status === 'fulfilled' ? projetos.value : []);
+    this.implantacoesErro.set(projetos.status === 'rejected');
+    this.pendenciasImplantacao.set(pendencias.status === 'fulfilled' ? pendencias.value : []);
+    this.agendaImplantacao.set(agenda.status === 'fulfilled' ? agenda.value : []);
+    this.implantacoesCarregando.set(false);
   }
 
 }

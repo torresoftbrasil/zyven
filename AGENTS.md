@@ -51,6 +51,37 @@ usos aprovados, planejados ou em experimentação.
 
 Every screen must preserve the approved Zyven language:
 
+- Build every new interface mobile first: define the small-screen layout as the
+  default, then enhance it for wider viewports. Check real mobile widths before
+  delivery, including text wrapping, scrolling, safe areas, and 44px touch targets.
+- Use shared Zyven controls for dates, selects, file actions, confirmation dialogs,
+  and popovers. Native browser dropdowns, date pickers, alert/confirm dialogs,
+  and raw file inputs must not be visible in the product UI. Extend the shared
+  component when a screen needs a variant; keep keyboard and screen-reader behavior.
+- Keep the underlying workspace geometry stable while editing, saving, or showing
+  feedback. Menus, drawers, dialogs, and toasts overlay existing content; they do
+  not expand matrix rows or shift the page. Refresh data in place without replacing
+  the entire screen with a loading state after the first load.
+- Open and close cards, drawers, chat, menus, and dialogs with Zyven's established
+  beam/scan/fade/blur motion. Respect `prefers-reduced-motion` and avoid instant
+  visibility jumps or layout flicker.
+- In stage execution, visually enclose each mandatory substep and all of its
+  tasks/evidence. Keep loose tasks, schedules, and notes in separate sections.
+- In Implantações, label execution targets as **frentes de execução** in the UI.
+  A front may be an organizational unit, a tax domain such as IPTU, or another
+  project slice. Stage configuration owns its impact percentage (0–100% of the
+  project) and applicability to all or selected fronts. Do not expose impact
+  controls in execution. Excluded fronts remain visible but disabled in the
+  matrix and do not contribute to progress, pending tasks, or the Agenda.
+- Stage execution status is derived from start date, completed work, and open
+  blocking tasks. Schedules appear in Agenda and remain separate from delivery
+  progress. Keep their time visible in both Agenda and the home summary.
+- Implantation history must preserve dated changes to notes, tasks, milestones,
+  status inputs, and evidence metadata so Gemini can summarize an arbitrary
+  requested period. Readable text from TXT, PDF, DOCX, and ODT evidence is
+  available; images need a separate vision/OCR path. Do not claim to know the
+  content of an image or a pre-history change that was never recorded.
+
 - Deep navy and graphite surfaces, cold white text, cyan lighting.
 - Magenta only for exceptional status or a restrained secondary accent.
 - Sparse composition, technical microcopy, thin borders, ambient blue light.
@@ -58,9 +89,21 @@ Every screen must preserve the approved Zyven language:
 - The home screen uses a responsive bento grid to surface agenda, training,
   hydration, finances, and notifications. Show live data when available and
   describe missing integrations honestly instead of filling cards with mock data.
-- Keep the animated voice control visible as a floating dock action on desktop
-  and mobile. Tapping it or swiping up opens a text conversation; voice connects
-  after authentication and the home screen greets Tuco on each open.
+- When voice is active, keep the spectrum visible as a borderless overlay at the
+  bottom on desktop and mobile. Tapping it opens the written Gemini conversation;
+  swiping up (or pressing Arrow Up while focused) does the same. A separate
+  control below the spectrum deactivates the microphone. When voice is off, hide
+  the spectrum and voice copy, and show the small Zyven orb at the left to open
+  the written chat. Place the attachment control at the right without covering
+  drawers, forms, or active content. Show the conversation as a half-screen sheet
+  on mobile. After authentication the app requests microphone access, connects to
+  Gemini Live and greets Tuco by voice once access is granted.
+  When voice is paused, the wake-word listener runs only while the app is open
+  and supported; saying “Zyven” reconnects Gemini Live. The opening greeting is
+  “Estou aqui, senhor.” Saying “bom dia”, “boa tarde”, “boa noite” or “resumo”
+  requests a prepared summary of pending
+  tasks, notices, training, hydration, and financial review, with missing
+  integrations identified honestly.
 - Modules open with the established beam, scan, expansion, and staggered reveal.
 - Module pages use a consistent workspace: title, sub-tabs, summary metrics,
   dashboard content, recent activity, contextual add button, and modal forms.
@@ -192,7 +235,8 @@ For each requested feature:
 3. Implement domain, application, infrastructure, DTO, and API layers.
 4. Replace only the relevant frontend mocks with typed API access.
 5. Preserve the approved visual and animation system.
-6. Run backend and frontend tests and builds.
+6. Verify the affected screens at mobile and desktop widths.
+7. Run backend and frontend tests and builds.
 
 Keep unrelated refactors out of feature changes. Update this guide when an
 architectural or visual decision becomes a permanent project standard.

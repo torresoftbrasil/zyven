@@ -3,7 +3,14 @@
     <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
     <span>Z Y V E N</span>
   </a>
-  <div class="system-state"><i [class.active]="audioState.connected()"></i><span class="sr-only">{{ audioState.status() }}</span>@if (autenticado()) { <button type="button" class="logout notification-trigger" (click)="abrirNotificacoes()" [attr.aria-label]="'Notificações, ' + notificacoesPendentes().length + ' pendentes'">Avisos @if (notificacoesPendentes().length) { <b>{{ notificacoesPendentes().length }}</b> }</button>@if (passkeyApi.disponivel && passkeyApi.instalado) { <button type="button" class="logout" (click)="registrarFaceId()">Ativar Face ID</button> }<button type="button" class="logout" (click)="sair()">Sair</button> }</div>
+  <div class="system-state">
+    <i [class.active]="audioState.connected() || audioState.armed()"></i>
+    <span class="sr-only">{{ audioState.status() }}</span>
+    @if (autenticado()) {
+      @if (passkeyApi.disponivel && passkeyApi.instalado) { <button type="button" class="logout" (click)="registrarFaceId()">Ativar Face ID</button> }
+      <button type="button" class="logout" (click)="sair()">Sair</button>
+    }
+  </div>
 </header>
 
 @if (acessoCarregando()) {
@@ -46,12 +53,12 @@
   @if (autenticado()) {
     <div class="bento-content">
       <section class="bento-heading" aria-labelledby="tituloPainelDia">
-        <div><div class="bento-greeting"><i class="bento-connection" [class.offline]="!audioState.connected()" [attr.aria-label]="audioState.connected() ? 'Voz conectada' : 'Voz desconectada'" role="img"></i><h1 id="tituloPainelDia">Olá Tuco.</h1></div><p class="bento-date"><span>{{ diaSemanaPainel() }}</span><span>{{ diaMesPainel() }}</span></p><p class="bento-subtitle">O que importa agora, em um só lugar.</p></div>
+        <div><div class="bento-greeting"><i class="bento-connection" [class.offline]="!audioState.connected() && !audioState.armed()" [attr.aria-label]="audioState.connected() ? 'Voz ativa' : audioState.armed() ? 'Aguardando a chamada Zyven' : 'Voz desativada'" role="img"></i><h1 id="tituloPainelDia">Olá Tuco.</h1></div><p class="bento-date"><span>{{ diaSemanaPainel() }}</span><span>{{ diaMesPainel() }}</span></p><p class="bento-subtitle">O que importa agora, em um só lugar.</p></div>
       </section>
       <section class="bento-grid" aria-label="Painel do dia">
         <button type="button" class="bento-card bento-wide" (click)="selecionarModulo('agenda')">
           <span class="bento-card-head"><span class="bento-symbol">▣</span><span>AGENDA</span><small>HOJE</small></span>
-          <span class="bento-card-body"><span class="bento-muted">PRÓXIMO COMPROMISSO</span><strong>Organize seu dia com Zyven</strong><span class="bento-muted">Abra a agenda para ver seus registros.</span></span>
+          <span class="bento-card-body"><span class="bento-muted">PRÓXIMO COMPROMISSO</span><strong>{{ proximoCompromissoImplantacao()?.atividade?.titulo ?? 'Nenhum compromisso próximo' }}</strong><span class="bento-muted">{{ proximoCompromissoImplantacao() ? proximoCompromissoImplantacao()!.atividade.dataplanejada + (proximoCompromissoImplantacao()!.atividade.horaplanejada ? ' às ' + proximoCompromissoImplantacao()!.atividade.horaplanejada!.slice(0, 5) : '') + ' · ' + proximoCompromissoImplantacao()!.projeto : 'Planeje uma visita ou treinamento em Implantações.' }}</span></span>
           <span class="bento-card-foot">VER AGENDA <span aria-hidden="true">↗</span></span>
         </button>
         <button type="button" class="bento-card bento-half" (click)="selecionarModulo('academia')">
@@ -75,26 +82,56 @@
           <span class="bento-card-body"><strong>{{ notificacoesPendentes().length ? notificacoesPendentes()[0].titulo : 'Tudo em dia por aqui' }}</strong><span class="bento-muted">{{ notificacoesPendentes().length ? notificacoesPendentes()[0].mensagem : 'Novos lembretes aparecem neste painel.' }}</span></span>
           <span class="bento-card-foot">VER AVISOS <span aria-hidden="true">↗</span></span>
         </button>
+        <section class="bento-card bento-implantacoes" aria-labelledby="tituloCardImplantacoes">
+          <span class="bento-card-head"><span class="bento-symbol">◫</span><span id="tituloCardImplantacoes">IMPLANTAÇÕES</span><small>{{ implantacoesCarregando() || implantacoesErro() ? '—' : projetosImplantacao().length }} {{ projetosImplantacao().length === 1 ? 'PROJETO' : 'PROJETOS' }}</small></span>
+          @if (implantacoesCarregando()) { <p class="bento-muted" role="status">Carregando projetos…</p> }
+          @else if (implantacoesErro()) { <p class="bento-muted" role="status">Não foi possível carregar os projetos agora.</p> }
+          @else if (!projetosImplantacao().length) { <p class="bento-muted">Nenhum projeto cadastrado. Abra Implantações para começar.</p> }
+          @else {
+            <div class="bento-project-list" aria-label="Progresso dos projetos">
+              @for (projeto of projetosImplantacao(); track projeto.id) {
+                <div class="bento-project">
+                  <div class="bento-project-label"><strong>{{ projeto.nome }}</strong><span>{{ projeto.progresso }}%</span></div>
+                  <span class="bento-progress" role="progressbar" [attr.aria-label]="projeto.nome" [attr.aria-valuenow]="projeto.progresso" aria-valuemin="0" aria-valuemax="100"><i [style.width.%]="projeto.progresso"></i></span>
+                </div>
+              }
+            </div>
+          }
+          <button type="button" class="bento-action bento-implantacoes-open" (click)="selecionarModulo('implantacoes')">ABRIR IMPLANTAÇÕES <span aria-hidden="true">↗</span></button>
+        </section>
       </section>
       <nav class="bento-modules" aria-label="Outros módulos"><button type="button" (click)="selecionarModulo('tarefas')">TAREFAS ↗</button><button type="button" (click)="selecionarModulo('integracoes')">INTEGRAÇÕES ↗</button></nav>
     </div>
   }
   @if (painelVisivel()) {
-    <button class="backdrop" [class.closing]="painelFechando()" type="button" aria-label="Fechar painel" (click)="fecharPainel()"></button>
-    <section class="workspace" [class.closing]="painelFechando()" [class.gym-fullscreen]="moduloAtivo() === 'academia'" aria-labelledby="tituloModulo">
+    <button class="backdrop" [class.implantacoes-backdrop]="moduloAtivo() === 'implantacoes'" [class.closing]="painelFechando()" type="button" aria-label="Fechar painel" (click)="fecharPainel()"></button>
+    <section class="workspace" [class.closing]="painelFechando()" [class.gym-fullscreen]="moduloAtivo() === 'academia'" [class.implantacoes-fullscreen]="moduloAtivo() === 'implantacoes'" aria-labelledby="tituloModulo">
       <div class="panel-scan" aria-hidden="true"></div>
       <div class="panel-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <header class="panel-header">
         <div><span>MOD // {{ codigoModulo() }}</span><h1 id="tituloModulo">{{ tituloModulo() }}</h1></div>
-        <div class="actions">@if (moduloAtivo() === 'financeiro') { <button type="button" (click)="abrirImportacoes()">IMPORTAÇÕES</button> }@if (moduloAtivo() !== 'academia') { <button type="button" (click)="abrirModal()">+ Incluir</button> }<button type="button" aria-label="Fechar" (click)="fecharPainel()">×</button></div>
+        <div class="actions">@if (moduloAtivo() === 'financeiro') { <button type="button" (click)="abrirImportacoes()">IMPORTAÇÕES</button> }@if (moduloAtivo() === 'integracoes') { <button type="button" (click)="abrirModal()">+ Incluir</button> }<button type="button" aria-label="Fechar" (click)="fecharPainel()">×</button></div>
       </header>
-      <nav class="tabs panel-tabs" aria-label="Seções do módulo">
+      @if (moduloAtivo() !== 'implantacoes' && moduloAtivo() !== 'agenda' && moduloAtivo() !== 'tarefas') { <nav class="tabs panel-tabs" aria-label="Seções do módulo">
         @for (aba of abas(); track aba) {
           <button type="button" [class.active]="abaAtiva() === aba" (click)="abaAtiva.set(aba)">{{ aba }}</button>
         }
-      </nav>
+      </nav> }
       <div class="panel-content">
-        @if (moduloAtivo() === 'financeiro' && abaAtiva() === 'Importar OFX') {
+        @if (moduloAtivo() === 'implantacoes') { <app-implantacoes /> }
+        @else if (moduloAtivo() === 'tarefas') {
+          <section class="work-overview"><header><span>MINHA LISTA // IMPLANTAÇÕES</span><h2>Pendências que pedem ação</h2><p>Prioridades altas e bloqueios aparecem primeiro. Edite cada item dentro do projeto.</p></header>
+            @if (!pendenciasImplantacao().length) { <p>Nenhuma pendência de implantação.</p> }
+            @for (item of pendenciasImplantacao(); track item.atividade.id) { <article><span [class.hot]="item.atividade.prioridade === 'ALTA' || item.atividade.prioridade === 'CRITICA'">{{ item.atividade.prioridade }} · {{ item.atividade.estado }}</span><strong>{{ item.atividade.titulo }}</strong><small>{{ item.projeto }} / {{ item.etapa }} @if (item.unidade) { / {{ item.unidade }} } @if (item.atividade.datalimite) { · prazo {{ item.atividade.datalimite }} }</small><button type="button" (click)="selecionarModulo('implantacoes')">ABRIR PROJETO ↗</button></article> }
+          </section>
+        }
+        @else if (moduloAtivo() === 'agenda') {
+          <section class="work-overview"><header><span>AGENDA // IMPLANTAÇÕES</span><h2>Visitas e compromissos</h2><p>Datas planejadas nas atividades da implantação aparecem aqui.</p></header>
+            @if (!agendaImplantacao().length) { <p>Nenhum compromisso planejado.</p> }
+            @for (item of agendaImplantacao(); track item.atividade.id) { <article><span>{{ item.atividade.dataplanejada }} @if (item.atividade.horaplanejada) { · {{ item.atividade.horaplanejada.slice(0, 5) }} }</span><strong>{{ item.atividade.titulo }}</strong><small>{{ item.projeto }} / {{ item.etapa }} @if (item.unidade) { / {{ item.unidade }} }</small><button type="button" (click)="selecionarModulo('implantacoes')">ABRIR PROJETO ↗</button></article> }
+          </section>
+        }
+        @else if (moduloAtivo() === 'financeiro' && abaAtiva() === 'Importar OFX') {
           <section class="ofx-import" aria-labelledby="tituloImportacaoOfx">
             <header><div><span>IMPORTAÇÃO LOCAL // OFX</span><h2 id="tituloImportacaoOfx">Extrato financeiro</h2></div><small>REVISÃO INTELIGENTE</small></header>
             <p>O arquivo é higienizado no Zyven. Regras confirmadas são aplicadas primeiro; somente descrições sem correspondência seguem para sugestão de categoria.</p>
@@ -109,7 +146,42 @@
         } @else if (moduloAtivo() === 'financeiro' && abaAtiva() === 'Registros') {
           <section class="review-list" aria-labelledby="tituloRevisao">
             <header><div><span>REVISÃO NECESSÁRIA</span><h2 id="tituloRevisao">Categorias pendentes</h2></div><small>{{ totalPendentes() }} PENDENTE(S)</small></header>
-            @if (financeiroCarregando()) { <p>Carregando lançamentos…</p> } @else if (lancamentosPendentes().length === 0) { <p>Nenhum lançamento aguardando revisão.</p> } @else { <ul>@for (lancamento of lancamentosPendentes(); track lancamento.id) { <li><div><strong>{{ lancamento.descricao }}</strong><span>{{ lancamento.data }} · {{ formatarValor(lancamento.valor) }}</span></div><span class="suggestion">{{ rotuloCategoria(lancamento.categoria) }}{{ formatarConfianca(lancamento.confianca) }}</span><select aria-label="Confirmar categoria" (change)="confirmarLancamento(lancamento, $event)"><option value="">Confirmar categoria…</option>@for (categoria of categorias; track categoria.valor) { <option [value]="categoria.valor" [selected]="categoria.valor === lancamento.categoria">{{ categoria.rotulo }}</option>}</select></li> }</ul> }
+            @if (financeiroCarregando()) { <p>Carregando lançamentos…</p> } @else if (lancamentosPendentes().length === 0) { <p>Nenhum lançamento aguardando revisão.</p> } @else { <ul>@for (lancamento of lancamentosPendentes(); track lancamento.id) { <li><div><strong>{{ lancamento.descricao }}</strong><span>{{ lancamento.data }} · {{ formatarValor(lancamento.valor) }}</span></div><span class="suggestion">{{ rotuloCategoria(lancamento.categoria) }}{{ formatarConfianca(lancamento.confianca) }}</span><app-zyven-select ariaLabel="Confirmar categoria" [options]="opcoesCategoria" [value]="lancamento.categoria ?? ''" placeholder="Confirmar categoria…" (valueChange)="confirmarLancamento(lancamento, $event)" /></li> }</ul> }
+          </section>
+        } @else if (moduloAtivo() === 'financeiro') {
+          <section class="financial-overview" aria-labelledby="tituloVisaoFinanceira">
+            <div class="financial-hero">
+              <div>
+                <span class="financial-eyebrow">SEU FINANCEIRO // AGORA</span>
+                <h2 id="tituloVisaoFinanceira">{{ totalPendentes() ? 'Há registros para revisar' : totalLancados() ? 'Seus registros estão em dia' : 'Seu financeiro começa aqui' }}</h2>
+                <p>{{ totalPendentes() ? 'Confira as categorias antes de considerar esses lançamentos concluídos.' : totalLancados() ? 'Nenhuma categoria aguarda confirmação no momento.' : 'Importe um extrato OFX para reunir seus lançamentos e revisar as categorias.' }}</p>
+              </div>
+              <div class="financial-count" aria-label="{{ totalPendentes() }} lançamentos para revisar"><strong>{{ totalPendentes() }}</strong><span>PARA REVISAR</span></div>
+            </div>
+            @if (financeiroCarregando()) { <p class="financial-feedback" role="status">Carregando seu resumo…</p> }
+            @else if (financeiroErro()) { <p class="financial-feedback" role="alert">{{ financeiroErro() }}</p> }
+            @else {
+              <div class="financial-summary" aria-label="Resumo dos lançamentos">
+                <div><span>LANÇAMENTOS REGISTRADOS</span><strong>{{ totalLancados() }}</strong></div>
+                <div><span>CATEGORIAS PENDENTES</span><strong>{{ totalPendentes() }}</strong></div>
+              </div>
+              @if (totalPendentes()) {
+                <div class="financial-next">
+                  <div><span>PRÓXIMO PASSO</span><h3>Confirme as categorias</h3><p>Suas importações têm {{ totalPendentes() }} lançamento(s) aguardando revisão.</p></div>
+                  <button type="button" (click)="abaAtiva.set('Registros')">REVISAR REGISTROS <span aria-hidden="true">↗</span></button>
+                </div>
+                <div class="financial-preview" aria-label="Primeiros registros pendentes">
+                  @for (lancamento of lancamentosPendentes().slice(0, 3); track lancamento.id) {
+                    <div><span><strong>{{ lancamento.descricao }}</strong><small>{{ lancamento.data }} · {{ rotuloCategoria(lancamento.categoria) }}</small></span><b>{{ formatarValor(lancamento.valor) }}</b></div>
+                  }
+                </div>
+              } @else {
+                <div class="financial-next">
+                  <div><span>PRÓXIMO PASSO</span><h3>{{ totalLancados() ? 'Traga novos lançamentos' : 'Importe seu primeiro extrato' }}</h3><p>O Zyven mostra uma prévia antes de importar e pede sua confirmação para gravar.</p></div>
+                  <button type="button" (click)="abaAtiva.set('Importar OFX')">IMPORTAR OFX <span aria-hidden="true">↗</span></button>
+                </div>
+              }
+            }
           </section>
         } @else if (moduloAtivo() === 'academia') {
           <section class="gym-workspace" aria-label="Treinos da academia">
@@ -132,7 +204,7 @@
               @if (treinos().length) {
                 <div class="gym-layout">
                   <aside class="gym-schedule" aria-label="Dias de treino"><h3>PROGRAMAÇÃO</h3>@for (treino of treinos(); track treino.id) { <button type="button" [class.active]="treino.id === treinoSelecionadoId()" (click)="selecionarTreino(treino)"><span>{{ treino.data }}</span><strong>{{ treino.titulo }}</strong><small>{{ treino.exercicios.length }} exercícios</small></button> }</aside>
-                  @if (treinoSelecionado(); as treino) { <div class="gym-session"><div class="gym-session-head"><div><span>SESSÃO SELECIONADA</span><h3>{{ treino.titulo }}</h3><small>{{ treino.data }} · {{ treino.exercicios.length }} exercícios</small></div><label>REMARCAR <input type="date" [value]="treino.data" (change)="moverTreino(treino, $any($event.target).value)"></label></div>
+                  @if (treinoSelecionado(); as treino) { <div class="gym-session"><div class="gym-session-head"><div><span>SESSÃO SELECIONADA</span><h3>{{ treino.titulo }}</h3><small>{{ treino.data }} · {{ treino.exercicios.length }} exercícios</small></div><div class="gym-reschedule">REMARCAR <app-zyven-date ariaLabel="Remarcar treino" [value]="treino.data" (valueChange)="moverTreino(treino, $event)" /></div></div>
                     <div class="gym-exercise-list" aria-label="Exercícios">@for (exercicio of treino.exercicios; track exercicio.id) { <button type="button" class="gym-exercise" [class.active]="exercicio.id === exercicioSelecionadoId()" (click)="selecionarExercicio(exercicio.id)"><span class="gym-thumb">@if (idVideo(exercicio.videourl); as videoId) { <img [src]="'https://i.ytimg.com/vi/' + videoId + '/mqdefault.jpg'" [alt]="'Vídeo de ' + exercicio.nome" loading="lazy"> } @else { ▶ }</span><span class="gym-exercise-name"><strong>{{ exercicio.nome }}</strong><small>{{ exercicio.seriesconcluidas }}/{{ totalSeries(exercicio.series) }} séries · {{ exercicio.repeticoes }} repetições</small></span><span class="gym-exercise-arrow">›</span></button> }</div>
                     @if (exercicioSelecionado(); as exercicio) { <div class="gym-coach"><span class="gym-eyebrow">EXERCÍCIO ATIVO</span><h3>{{ exercicio.nome }}</h3><p>{{ exercicio.series }} séries · {{ exercicio.repeticoes }} repetições · {{ exercicio.pausasegundos }} s de descanso</p>@if (exercicio.observacao) { <p>{{ exercicio.observacao }}</p> }
                       <div class="gym-coach-fields"><label>CARGA (KG)<input type="number" min="0" max="2000" step="0.5" [value]="cargaAtual() ?? ''" (input)="atualizarCarga($event)" inputmode="decimal"></label><div><span>PROGRESSO</span><strong>{{ exercicio.seriesconcluidas }} / {{ totalSeries(exercicio.series) }}</strong></div></div>
@@ -166,9 +238,10 @@
 
 @if (autenticado()) {
   @if (chatAberto()) {
-    <button type="button" class="chat-scrim" aria-label="Fechar conversa" (click)="fecharChat()"></button>
-    <section class="chat-panel" role="dialog" aria-modal="true" aria-labelledby="tituloChat">
-      <header><div><span>CONVERSA // ZYVEN</span><h2 id="tituloChat">Olá Tuco.</h2></div><button type="button" aria-label="Fechar conversa" (click)="fecharChat()">×</button></header>
+    <button type="button" class="chat-scrim" [class.closing]="chatFechando()" aria-label="Fechar conversa" (click)="fecharChat()"></button>
+    <section class="chat-panel" [class.closing]="chatFechando()" role="dialog" aria-modal="true" aria-labelledby="tituloChat" [attr.aria-hidden]="chatFechando() ? 'true' : null">
+      <div class="chat-scan" aria-hidden="true"></div>
+      <header><div><span>CONVERSA // ZYVEN</span><h2 id="tituloChat">Olá Tuco.</h2></div><div class="chat-header-actions"><button type="button" [attr.aria-label]="audioState.listening() || audioState.armed() ? 'Desativar microfone' : 'Ativar microfone'" (click)="alternarVoz()">{{ audioState.listening() || audioState.armed() ? '◉' : '◎' }}</button><button type="button" aria-label="Fechar conversa" (click)="fecharChat()">×</button></div></header>
       <div class="chat-messages" aria-live="polite">
         @for (mensagem of mensagensChat(); track $index) { <article [class.mine]="mensagem.papel === 'usuario'"><small>{{ mensagem.papel === 'usuario' ? 'VOCÊ' : 'ZYVEN' }}</small><p>{{ mensagem.texto }}</p></article> }
       </div>
@@ -177,12 +250,19 @@
       <form class="chat-compose" (submit)="enviarComando($event)"><label for="comandoZyven">Mensagem para Zyven</label><div><textarea id="comandoZyven" [formControl]="comando" placeholder="Escreva sua mensagem ou cole um treino completo…" maxlength="20000" rows="2" (keydown)="teclaChat($event)"></textarea><button type="submit">ENVIAR</button></div></form>
     </section>
   }
-  <nav class="assistant-dock" aria-label="Conversa com Zyven">
-    <button type="button" class="floating-voice" [class.listening]="audioState.listening()" [class.speaking]="audioState.speaking()" aria-label="Abrir conversa com Zyven" (pointerdown)="iniciarArrasteNucleo($event)" (pointerup)="finalizarArrasteNucleo($event)" (click)="abrirChat()"><app-voice-waveform class="compact" /></button>
-    <button type="button" class="dock-status" (click)="iniciarVoz()" [attr.aria-label]="audioState.status()" [title]="audioState.status()"><i [class.online]="audioState.connected()"></i><span>{{ audioState.connected() ? 'Voz ativa' : audioState.status().toLowerCase().includes('indispon') ? 'Voz indisponível' : 'Ativar voz' }}</span></button>
-    <button type="button" class="dock-chat" (click)="abrirChat()">Digitar</button>
+  @if (!implantacoes()?.selecao() && !implantacoes()?.scannerMarco() && !chatAberto() && !modalAberto() && !importacoesAbertas() && !notificacoesAbertas() && !videoAberto()) {
+  <nav class="assistant-dock" [class.voice-idle]="!audioState.listening() && !audioState.armed()" aria-label="Controles de voz e conversa">
+    @if (audioState.listening() || audioState.armed()) {
+    <div class="voice-stack">
+      <button type="button" class="voice-spectrum" aria-label="Abrir conversa escrita com Zyven" title="Abrir conversa escrita" (pointerdown)="iniciarArrasteNucleo($event)" (pointerup)="finalizarArrasteNucleo($event)" (pointercancel)="cancelarArrasteNucleo()" (keydown)="teclaEspectro($event)" (click)="abrirChat()"><app-voice-waveform class="dock-waveform" /></button>
+      <button type="button" class="voice-mic-toggle" [class.active]="audioState.listening() || audioState.armed()" [attr.aria-pressed]="audioState.listening() || audioState.armed()" (click)="alternarVoz()">{{ audioState.listening() || audioState.armed() ? 'DESATIVAR MICROFONE' : 'ATIVAR MICROFONE' }}</button>
+    </div>
+    } @else {
+      <button type="button" class="zyven-orb" aria-label="Abrir conversa com Zyven" title="Conversar com Zyven" (click)="abrirChat()"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span></button>
+    }
     <div class="attachment-control"><button type="button" class="attachment-trigger" aria-label="Adicionar arquivo ou foto" [attr.aria-expanded]="menuAnexosAberto()" (click)="menuAnexosAberto.set(!menuAnexosAberto())">+</button>@if (menuAnexosAberto()) { <div class="attachment-menu"><label>ESCOLHER ARQUIVO<input type="file" accept=".ofx,image/*" multiple (change)="escolherAnexo($event)"></label><label>TIRAR FOTO<input type="file" accept="image/*" capture="environment" (change)="escolherAnexo($event)"></label></div> }</div>
   </nav>
+  }
 }
 
 @if (videoSeguro(); as video) {
@@ -196,7 +276,7 @@
   <div class="modal-backdrop" role="presentation" (click)="fecharModalExterno($event)">
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="tituloModal">
       <header><div><span>NOVO REGISTRO</span><h2 id="tituloModal">Incluir em {{ tituloModulo().toLowerCase() }}</h2></div><button type="button" aria-label="Fechar" (click)="fecharModal()">×</button></header>
-      <form (submit)="salvar($event)"><label>Descrição<input type="text" required placeholder="Informe uma descrição"></label><label>Data<input type="date" required></label><footer><button type="button" (click)="fecharModal()">Cancelar</button><button type="submit">Salvar registro</button></footer></form>
+      <form (submit)="salvar($event)"><label>Descrição<input type="text" required placeholder="Informe uma descrição"></label><label>Data<app-zyven-date name="data" ariaLabel="Data do registro" [value]="dataRegistro()" (valueChange)="dataRegistro.set($event)" /></label><footer><button type="button" (click)="fecharModal()">Cancelar</button><button type="submit">Salvar registro</button></footer></form>
     </section>
   </div>
 }
@@ -210,22 +290,22 @@
       @if (termoRevisao()) { <div class="review-filter" role="status"><span>SELEÇÃO ATIVA · {{ termoRevisao() }}</span><button type="button" (click)="limparFiltroRevisao()">VER TODOS</button></div> }
       <div class="import-command"><button type="button" (click)="modoEntrada() === 'VOZ' ? usarTexto() : iniciarVoz()">{{ modoEntrada() === 'VOZ' ? 'DIGITAR COMANDO' : 'VOLTAR À VOZ' }}</button>@if (modoEntrada() === 'TEXTO') { <form (submit)="enviarComando($event)"><input [formControl]="comando" aria-label="Comando para Zyven durante a revisão" placeholder="Peça um ajuste, por exemplo: Zyven, coloque Uber em Transporte"><button type="submit">ENVIAR</button></form> }</div>
       @if (respostaTexto()) { <p class="import-command-response" role="status">{{ respostaTexto() }}</p> }
-      <form class="bulk-rule-form" (submit)="aplicarRegraManual($event)"><label>CONTÉM<input name="termo" minlength="3" maxlength="120" required placeholder="Ex.: uber"></label><label>DESCRIÇÃO PADRÃO<input name="descricao" maxlength="255" required placeholder="Ex.: Uber"></label><label>CATEGORIA<select name="categoria" required><option value="">Selecione</option>@for (categoria of categorias; track categoria.valor) { <option [value]="categoria.valor">{{ categoria.rotulo }}</option> }</select></label><button type="submit">APLICAR A TODOS</button></form>
+      <form class="bulk-rule-form" (submit)="aplicarRegraManual($event)"><label>CONTÉM<input name="termo" minlength="3" maxlength="120" required placeholder="Ex.: uber"></label><label>DESCRIÇÃO PADRÃO<input name="descricao" maxlength="255" required placeholder="Ex.: Uber"></label><label>CATEGORIA<app-zyven-select name="categoria" ariaLabel="Categoria da regra" [options]="opcoesCategoria" [value]="categoriaRegra()" (valueChange)="categoriaRegra.set($event)" /></label><button type="submit">APLICAR A TODOS</button></form>
       @if (financeiroErro()) { <p class="import-error" role="alert">{{ financeiroErro() }}</p> }
       @if (importacoes().length === 0) { <p>Nenhuma importação concluída ainda.</p> }
       @else {
         <div class="import-history"><span>ARQUIVOS IMPORTADOS</span>@for (importacao of importacoes(); track importacao.id) { <small>{{ importacao.nomearquivo }} · {{ importacao.lancamentos.length }} lançamento(s)</small> }</div>
         <section class="import-group"><header><h3>Sem sugestão da IA</h3><small>{{ revisaoSemSugestao().length }} PARA CATEGORIZAR</small></header>
           @if (revisaoSemSugestao().length === 0) { <p>Todos os lançamentos receberam uma categoria ou já foram confirmados.</p> }
-          @else { <ul>@for (lancamento of revisaoSemSugestao(); track lancamento.id) { <li><div><strong>{{ lancamento.descricao }}</strong><small>{{ lancamento.nomearquivo }} · {{ lancamento.data }} · {{ formatarValor(lancamento.valor) }}</small><div class="rename-line"><input #descricaoSemSugestao [value]="lancamento.descricao" aria-label="Editar descrição de {{ lancamento.descricao }}" maxlength="255"><button type="button" (click)="salvarDescricao(lancamento, descricaoSemSugestao.value)">SALVAR NOME</button></div></div><select aria-label="Categoria para {{ lancamento.descricao }}" (change)="confirmarLancamento(lancamento, $event)"><option value="">Escolha uma categoria</option>@for (categoria of categorias; track categoria.valor) { <option [value]="categoria.valor">{{ categoria.rotulo }}</option> }</select></li> }</ul> }
+          @else { <ul>@for (lancamento of revisaoSemSugestao(); track lancamento.id) { <li><div><strong>{{ lancamento.descricao }}</strong><small>{{ lancamento.nomearquivo }} · {{ lancamento.data }} · {{ formatarValor(lancamento.valor) }}</small><div class="rename-line"><input #descricaoSemSugestao [value]="lancamento.descricao" aria-label="Editar descrição de {{ lancamento.descricao }}" maxlength="255"><button type="button" (click)="salvarDescricao(lancamento, descricaoSemSugestao.value)">SALVAR NOME</button></div></div><app-zyven-select [ariaLabel]="'Categoria para ' + lancamento.descricao" [options]="opcoesCategoria" placeholder="Escolha uma categoria" (valueChange)="confirmarLancamento(lancamento, $event)" /></li> }</ul> }
         </section>
         <section class="import-group"><header><h3>Sugestões da IA</h3><small>{{ revisaoComSugestao().length }} PARA CONFERIR</small></header>
           @if (revisaoComSugestao().length === 0) { <p>Nenhuma sugestão aguarda confirmação.</p> }
-          @else { <ul>@for (lancamento of revisaoComSugestao(); track lancamento.id) { <li><div><strong>{{ lancamento.descricao }}</strong><small>{{ lancamento.nomearquivo }} · {{ lancamento.data }} · {{ formatarValor(lancamento.valor) }}</small><em>Sugestão: {{ rotuloCategoria(lancamento.categoria) }}{{ formatarConfianca(lancamento.confianca) }}</em><div class="rename-line"><input #descricaoComSugestao [value]="lancamento.descricao" aria-label="Editar descrição de {{ lancamento.descricao }}" maxlength="255"><button type="button" (click)="salvarDescricao(lancamento, descricaoComSugestao.value)">SALVAR NOME</button></div></div><select aria-label="Confirmar ou ajustar categoria de {{ lancamento.descricao }}" (change)="confirmarLancamento(lancamento, $event)"><option value="">Confirmar ou ajustar…</option>@for (categoria of categorias; track categoria.valor) { <option [value]="categoria.valor" [selected]="categoria.valor === lancamento.categoria">{{ categoria.rotulo }}</option> }</select><button type="button" (click)="confirmarSugestao(lancamento)">CONFIRMAR</button></li> }</ul> }
+          @else { <ul>@for (lancamento of revisaoComSugestao(); track lancamento.id) { <li><div><strong>{{ lancamento.descricao }}</strong><small>{{ lancamento.nomearquivo }} · {{ lancamento.data }} · {{ formatarValor(lancamento.valor) }}</small><em>Sugestão: {{ rotuloCategoria(lancamento.categoria) }}{{ formatarConfianca(lancamento.confianca) }}</em><div class="rename-line"><input #descricaoComSugestao [value]="lancamento.descricao" aria-label="Editar descrição de {{ lancamento.descricao }}" maxlength="255"><button type="button" (click)="salvarDescricao(lancamento, descricaoComSugestao.value)">SALVAR NOME</button></div></div><app-zyven-select [ariaLabel]="'Confirmar ou ajustar categoria de ' + lancamento.descricao" [options]="opcoesCategoria" [value]="lancamento.categoria ?? ''" placeholder="Confirmar ou ajustar…" (valueChange)="confirmarLancamento(lancamento, $event)" /><button type="button" (click)="confirmarSugestao(lancamento)">CONFIRMAR</button></li> }</ul> }
         </section>
         <section class="import-group"><header><h3>Confirmados</h3><small>{{ revisaoConfirmados().length }} LANÇAMENTO(S)</small></header>
           @if (revisaoConfirmados().length === 0) { <p>Nenhum lançamento confirmado ainda.</p> }
-          @else { <ul>@for (lancamento of revisaoConfirmados(); track lancamento.id) { <li><div><strong>{{ lancamento.descricao }}</strong><small>{{ lancamento.nomearquivo }} · {{ lancamento.data }} · {{ formatarValor(lancamento.valor) }} · {{ rotuloCategoria(lancamento.categoria) }}</small><div class="rename-line"><input #descricaoConfirmada [value]="lancamento.descricao" aria-label="Editar descrição de {{ lancamento.descricao }}" maxlength="255"><button type="button" (click)="salvarDescricao(lancamento, descricaoConfirmada.value)">SALVAR NOME</button></div></div><select aria-label="Alterar categoria de {{ lancamento.descricao }}" (change)="confirmarLancamento(lancamento, $event)">@for (categoria of categorias; track categoria.valor) { <option [value]="categoria.valor" [selected]="categoria.valor === lancamento.categoria">{{ categoria.rotulo }}</option> }</select></li> }</ul> }
+          @else { <ul>@for (lancamento of revisaoConfirmados(); track lancamento.id) { <li><div><strong>{{ lancamento.descricao }}</strong><small>{{ lancamento.nomearquivo }} · {{ lancamento.data }} · {{ formatarValor(lancamento.valor) }} · {{ rotuloCategoria(lancamento.categoria) }}</small><div class="rename-line"><input #descricaoConfirmada [value]="lancamento.descricao" aria-label="Editar descrição de {{ lancamento.descricao }}" maxlength="255"><button type="button" (click)="salvarDescricao(lancamento, descricaoConfirmada.value)">SALVAR NOME</button></div></div><app-zyven-select [ariaLabel]="'Alterar categoria de ' + lancamento.descricao" [options]="opcoesCategoria" [value]="lancamento.categoria ?? ''" (valueChange)="confirmarLancamento(lancamento, $event)" /></li> }</ul> }
         </section>
       }
     </section>
@@ -243,6 +323,16 @@
       @if (notificacaoMensagem()) { <p role="status">{{ notificacaoMensagem() }}</p> }
       @if (notificacoesPendentes().length === 0) { <p>Nenhum aviso pendente agora.</p> }
       @for (item of notificacoesPendentes(); track item.id) { <article class="notification-card"><span>{{ item.tipo }}</span><h3>{{ item.titulo }}</h3><p>{{ item.mensagem }}</p><div>@if (item.tipo === 'AGUA') { <button type="button" (click)="registrarAgua(500)">BEBI 500 ML</button> }@if (item.tipo === 'TREINO') { <button type="button" (click)="notificacoesAbertas.set(false); selecionarModulo('academia')">VER TREINO</button> }@if (item.tipo === 'ORCAMENTO') { <button type="button" (click)="notificacoesAbertas.set(false); selecionarModulo('financeiro')">VER FINANCEIRO</button> }<button type="button" (click)="descartarNotificacao(item)">DISPENSAR</button></div></article> }
+    </section>
+  </div>
+}
+
+@if (implantacoes()?.scannerMarco(); as marcoDigitalizacao) {
+  <div class="impl-scanner-backdrop" (click)="implantacoes()?.fecharScanner()">
+    <section class="impl-scanner-dialog" role="dialog" aria-modal="true" [attr.aria-label]="'Digitalizar documento para ' + marcoDigitalizacao.nome" (click)="$event.stopPropagation()">
+      <app-document-scanner [telaCheia]="true" [autoiniciar]="true" (pdfGerado)="implantacoes()?.anexarDigitalizacao($event)" (cancelado)="implantacoes()?.fecharScanner()" />
+      @if (implantacoes()?.operando()) { <p class="impl-scanner-upload" role="status">Enviando digitalização…</p> }
+      @if (implantacoes()?.erro()) { <p class="impl-scanner-error" role="alert">{{ implantacoes()?.erro() }}</p> }
     </section>
   </div>
 }

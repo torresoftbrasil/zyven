@@ -41,8 +41,12 @@ export class VoiceWaveform implements AfterViewInit, OnDestroy {
     this.context?.setTransform(ratio, 0, 0, ratio, 0, 0);
   }
 
-  private outputLevel(index: number, count: number, spectrum?: Uint8Array<ArrayBuffer>): number {
-    if (!this.audioState.speaking() || !spectrum) return 0.018;
+  private barLevel(index: number, count: number, spectrum?: Uint8Array<ArrayBuffer>): number {
+    if (!spectrum) {
+      const center = Math.max(0, 1 - Math.abs(index - (count - 1) / 2) / (count / 2));
+      const pulse = Math.max(0, Math.sin(this.frame / 16 + index * 0.38));
+      return this.audioState.armed() ? 0.04 + center * (0.14 + pulse * 0.08) : 0.025 + center * (0.07 + pulse * 0.025);
+    }
     const center = Math.abs(index - (count - 1) / 2) / (count / 2);
     const envelope = Math.pow(1 - center, 0.75);
     const mirroredPosition = Math.abs(index - count / 2) / (count / 2);
@@ -59,7 +63,7 @@ export class VoiceWaveform implements AfterViewInit, OnDestroy {
     const centerY = height / 2;
     const count = Math.max(48, Math.floor(width / 9));
     const gap = width / count;
-    const spectrum = this.audioState.readOutputSpectrum();
+    const spectrum = this.audioState.speaking() ? this.audioState.readOutputSpectrum() : this.audioState.listening() ? this.audioState.readInputSpectrum() : undefined;
     this.context.clearRect(0, 0, width, height);
 
     const gradient = this.context.createLinearGradient(0, 0, width, 0);
@@ -73,7 +77,7 @@ export class VoiceWaveform implements AfterViewInit, OnDestroy {
     this.context.lineCap = 'round';
 
     for (let index = 0; index < count; index += 1) {
-      const level = this.outputLevel(index, count, spectrum);
+      const level = this.barLevel(index, count, spectrum);
       const barHeight = Math.max(2, Math.min(height * 0.84, level * height));
       const x = gap * index + gap / 2;
       this.context.globalAlpha = 0.48 + level * 0.7;

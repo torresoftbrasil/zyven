@@ -18,6 +18,7 @@
     "@angular/router": "^22.0.0",
     "@angular/service-worker": "^22.0.0",
     "@google/genai": "^2.8.0",
+    "@quannqit/doc-scanner": "0.2.3",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

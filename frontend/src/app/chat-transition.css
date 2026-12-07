@@ -1,0 +1,15 @@
+.chat-scrim{animation:backdrop-in .45s both}
+.chat-scrim.closing{pointer-events:none;animation:backdrop-out .38s both}
+.chat-panel{overflow:hidden;transform-origin:50% 100%;animation:chat-open .56s cubic-bezier(.16,1,.3,1) both}
+.chat-panel.closing{pointer-events:none;animation:chat-close .42s cubic-bezier(.55,.05,.8,.35) both}
+.chat-panel::before{content:"";position:absolute;z-index:3;top:-1px;left:8%;width:32%;height:1px;background:linear-gradient(90deg,transparent,#7be8ff,transparent);box-shadow:0 0 15px #7be8ff;pointer-events:none}
+.chat-scan{position:absolute;z-index:4;top:0;left:0;width:100%;height:2px;pointer-events:none;background:linear-gradient(90deg,transparent 4%,#91efff66,#d4faff 50%,#91efff66,transparent 96%);box-shadow:0 0 22px 4px #53dcf94d;animation:panel-scan .56s .08s cubic-bezier(.2,.75,.35,1) both}
+.chat-panel.closing .chat-scan{display:none}
+.chat-panel>header,.chat-panel>.chat-messages,.chat-panel>.chat-compose{animation:content-in .38s cubic-bezier(.16,1,.3,1) both}
+.chat-panel>header{animation-delay:.22s}
+.chat-panel>.chat-messages{animation-delay:.29s}
+.chat-panel>.chat-compose{animation-delay:.36s}
+.chat-panel.closing>header,.chat-panel.closing>.chat-messages,.chat-panel.closing>.chat-compose{animation:content-out .16s both}
+@keyframes chat-open{from{opacity:0;transform:translateY(calc(100% + 110px)) scaleX(.86);clip-path:polygon(47% 0,53% 0,53% 100%,47% 100%)}to{opacity:1;transform:none;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}}
+@keyframes chat-close{from{opacity:1;transform:none;clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}to{opacity:0;transform:translateY(calc(100% + 110px));clip-path:polygon(0 0,100% 0,100% 100%,0 100%)}}
+@media(prefers-reduced-motion:reduce){.chat-scrim,.chat-panel,.chat-scan,.chat-panel>header,.chat-panel>.chat-messages,.chat-panel>.chat-compose{animation-duration:.01ms!important;animation-delay:0ms!important}}

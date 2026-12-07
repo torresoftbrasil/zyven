@@ -1,0 +1,60 @@
+<section class="scanner" [class.fullscreen]="telaCheia()" aria-label="Digitalizar documento">
+  <header class="scanner-header">
+    <div><small>ZYVEN · DOCUMENTOS</small><h2>Digitalizar documento</h2></div>
+    <button type="button" class="ghost" (click)="cancelar()" aria-label="Fechar scanner">Fechar</button>
+  </header>
+
+  <p class="scanner-status" role="status">{{ mensagem() }}</p>
+  <video #video class="camera-source" playsinline muted></video>
+
+  @if (revisando() && pontos(); as cantos) {
+    <div class="review">
+      <svg [attr.viewBox]="'0 0 ' + origemDimensoes().largura + ' ' + origemDimensoes().altura" aria-label="Ajuste os cantos da folha">
+        <image [attr.href]="previaOrigem()" width="100%" height="100%"></image>
+        <polygon [attr.points]="cantos[0].x + ',' + cantos[0].y + ' ' + cantos[1].x + ',' + cantos[1].y + ' ' + cantos[2].x + ',' + cantos[2].y + ' ' + cantos[3].x + ',' + cantos[3].y"></polygon>
+        @for (ponto of cantos; track $index) {
+          <circle class="corner-hit" [attr.cx]="ponto.x" [attr.cy]="ponto.y" [attr.r]="origemDimensoes().largura * 0.065" tabindex="0" role="button" [attr.aria-label]="'Ajustar canto ' + ($index + 1) + ' com as setas'" (keydown)="ajustarPontoTeclado($index, $event)" (pointerdown)="$any($event.target).setPointerCapture($event.pointerId)" (pointermove)="$event.buttons && moverPonto($index, $event)"></circle>
+          <circle class="corner-dot" [attr.cx]="ponto.x" [attr.cy]="ponto.y" [attr.r]="origemDimensoes().largura * 0.018"></circle>
+        }
+      </svg>
+    </div>
+    <div class="scanner-actions">
+      <button type="button" class="ghost" (click)="descartarCaptura()" [disabled]="processando()">Descartar captura</button>
+      <button type="button" class="primary" (click)="confirmarPagina()" [disabled]="processando()">Confirmar página</button>
+    </div>
+  } @else {
+    <div class="camera" [class.active]="cameraAtiva()">
+      <canvas #visor aria-label="Prévia da câmera com contorno da folha"></canvas>
+      @if (!cameraAtiva()) { <span>CÂMERA INATIVA</span> }
+    </div>
+    <div class="scanner-actions">
+      @if (cameraAtiva()) {
+        <button type="button" class="ghost" (click)="pararCamera()">Desligar câmera</button>
+        <button type="button" class="primary" (click)="capturar()">Capturar</button>
+      } @else {
+        <button type="button" class="primary" (click)="iniciarCamera()">Abrir câmera</button>
+      }
+      <label class="pick">Escolher fotos<input type="file" accept="image/jpeg,image/png,image/webp" multiple (change)="escolherFotos($event)"></label>
+    </div>
+  }
+
+  @if (paginas().length) {
+    <section class="queue" aria-label="Páginas digitalizadas">
+      <h3>Páginas <span>{{ paginas().length }}</span></h3>
+      <ol>
+        @for (pagina of paginas(); track pagina.id; let indice = $index) {
+          <li>
+            <img [src]="pagina.previa" [alt]="'Prévia da página ' + (indice + 1)">
+            <span>PÁGINA {{ indice + 1 }}</span>
+            <div>
+              <button type="button" [disabled]="indice === 0" (click)="moverPagina(indice, -1)" [attr.aria-label]="'Mover página ' + (indice + 1) + ' para cima'">↑</button>
+              <button type="button" [disabled]="indice === paginas().length - 1" (click)="moverPagina(indice, 1)" [attr.aria-label]="'Mover página ' + (indice + 1) + ' para baixo'">↓</button>
+              <button type="button" (click)="removerPagina(indice)" [attr.aria-label]="'Remover página ' + (indice + 1)">×</button>
+            </div>
+          </li>
+        }
+      </ol>
+      <button type="button" class="primary finish" [disabled]="processando() || revisando()" (click)="gerarPdf()">Gerar PDF único</button>
+    </section>
+  }
+</section>

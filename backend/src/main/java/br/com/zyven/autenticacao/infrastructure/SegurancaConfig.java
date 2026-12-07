@@ -48,6 +48,7 @@ public class SegurancaConfig {
             @Value("${zyven.webauthn.origin:http://localhost:4200}") String origin) throws Exception {
         return http
                 .csrf(csrf -> csrf.disable())
+                .headers(headers -> headers.frameOptions(frame -> frame.sameOrigin()))
                 .webAuthn(passkey -> passkey.rpId(rpId).rpName("Zyven").allowedOrigins(origin)
                         .creationOptionsRepository(new OpcoesCadastroChaveRepository())
                         .disableDefaultRegistrationPage(true))

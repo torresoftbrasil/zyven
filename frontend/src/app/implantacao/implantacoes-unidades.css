@@ -1,0 +1,20 @@
+:host .impl-unit-heading.menu-open{z-index:6!important}
+:host .impl-unit-line{display:flex;align-items:center;justify-content:space-between;gap:3px;min-width:0}
+:host .impl-unit-line span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:host .impl-unit-menu-toggle{flex:none;display:grid;place-items:center;width:44px;height:44px;margin:-5px -9px -5px 0;border:0;border-radius:6px;background:transparent;color:#8edfea;font-size:22px;line-height:1;cursor:pointer}
+:host .impl-unit-menu-toggle:hover,:host .impl-unit-menu-toggle[aria-expanded=true]{background:#5bcfe41b;color:#e6fbff}
+:host .impl-unit-actions{position:absolute;z-index:7;top:50%;left:calc(100% - 10px);display:grid;box-sizing:border-box;width:150px;margin:0;padding:4px;transform:translateY(-50%);border:1px solid #77deed69;border-radius:8px;background:#102631;box-shadow:0 16px 35px #0009}
+:host .impl-unit-actions button{min-height:44px;padding:8px 11px;border:0;border-radius:5px;background:transparent;color:#d9f2f6;text-align:left;font:12px Manrope,Arial,sans-serif;cursor:pointer}
+:host .impl-unit-actions button:hover{background:#60d6e622}
+:host .impl-unit-actions button:last-child:not(:first-child){color:#ffbbc2}
+:host .impl-unit-edit{min-width:0!important;min-height:44px!important}
+:host .impl-unit-confirm-backdrop{position:fixed;z-index:60;inset:0;display:grid;place-items:center;padding:16px;background:#01070dcf;backdrop-filter:blur(6px)}
+:host .impl-unit-confirm{width:min(100%,430px);padding:22px;border:1px solid #79dce95a;border-radius:10px;background:#0b1d27;box-shadow:0 24px 70px #000b}
+:host .impl-unit-confirm h3{margin:11px 0;color:#edfaff;font-size:19px;font-weight:550}
+:host .impl-unit-confirm p{color:#a9c2cb;font-size:12px;line-height:1.55}
+:host .impl-unit-confirm>div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:22px}
+:host .impl-unit-confirm button{min-height:44px;padding:0 14px;border:1px solid #79dce954;border-radius:7px;background:#17323e;color:#d9f5f9;font:10px monospace;cursor:pointer}
+:host .impl-unit-confirm .impl-unit-confirm-delete{border-color:#da879055;background:#61313b;color:#ffe1e5}
+:host .impl-unit-confirm button:disabled{opacity:.5;cursor:wait}
+:host :is(.impl-unit-menu-toggle,.impl-unit-actions button,.impl-unit-confirm button):focus-visible{outline:2px solid #a4f7ff;outline-offset:2px}
+@media(min-width:761px){:host .impl-unit-menu-toggle{opacity:.4}:host .impl-unit-heading:hover .impl-unit-menu-toggle,:host .impl-unit-menu-toggle:focus-visible,:host .impl-unit-menu-toggle[aria-expanded=true]{opacity:1}}

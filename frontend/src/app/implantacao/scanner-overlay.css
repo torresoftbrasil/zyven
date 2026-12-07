@@ -1,0 +1,5 @@
+:host .impl-scanner-backdrop{position:fixed;z-index:110;inset:0;background:#01080e}
+:host .impl-scanner-dialog{display:block;width:100%;height:100dvh;overflow:hidden;background:#08111d}
+:host .impl-scanner-dialog app-document-scanner{display:block;width:100%;height:100%}
+:host .impl-scanner-upload,:host .impl-scanner-error{margin:0;padding:10px 16px;color:#a9e8ed;font-size:12px;text-align:center}
+:host .impl-scanner-error{color:#ffc2c7}

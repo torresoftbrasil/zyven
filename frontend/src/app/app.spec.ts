@@ -4,6 +4,8 @@ import { FinanceiroApi } from './financeiro/financeiro-api';
 import { AcademiaApi } from './academia/academia-api';
 import { AutenticacaoApi } from './core/autenticacao/autenticacao-api';
 import { PasskeyApi } from './core/autenticacao/passkey-api';
+import { GeminiLive } from './core/gemini/gemini-live';
+import { NotificacaoApi } from './notificacao/notificacao-api';
 import { vi } from 'vitest';
 
 describe('App', () => {
@@ -26,7 +28,7 @@ describe('App', () => {
     expect(compiled.textContent).toContain('Z Y V E N');
   });
 
-  it('mostra o painel bento e abre a conversa pelo núcleo flutuante', async () => {
+  it('abre o chat pelo espectro e controla o microfone separadamente', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const app = fixture.componentInstance;
@@ -34,10 +36,71 @@ describe('App', () => {
     fixture.detectChanges();
     const tela = fixture.nativeElement as HTMLElement;
     expect(tela.querySelector('#tituloPainelDia')?.textContent).toBe('Olá Tuco.');
-    expect(tela.querySelectorAll('.bento-card')).toHaveLength(5);
-    (tela.querySelector('.floating-voice') as HTMLButtonElement).click();
+    expect(tela.querySelectorAll('.bento-card')).toHaveLength(6);
+    const conectar = vi.spyOn(TestBed.inject(GeminiLive), 'connect').mockResolvedValue();
+    expect(tela.querySelector('.voice-spectrum')).toBeNull();
+    (tela.querySelector('.zyven-orb') as HTMLButtonElement).click();
     fixture.detectChanges();
     expect(tela.querySelector('.chat-panel')).toBeTruthy();
+    expect(conectar).not.toHaveBeenCalled();
+
+    const microfone = tela.querySelector('.chat-header-actions button') as HTMLButtonElement;
+    microfone.click();
+    expect(conectar).toHaveBeenCalledWith('VOZ', {});
+    app.audioState.listening.set(true);
+    const usarTexto = vi.spyOn(TestBed.inject(GeminiLive), 'usarTexto');
+    microfone.click();
+    expect(usarTexto).toHaveBeenCalledOnce();
+    expect(app.modoEntrada()).toBe('TEXTO');
+  });
+
+  it('mostra o progresso dos projetos e abre Implantações pelo card', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const app = fixture.componentInstance;
+    app.autenticado.set(true);
+    app.implantacoesCarregando.set(false);
+    app.projetosImplantacao.set([{
+      id: 'projeto-1', nome: 'Projeto Aurora', progresso: 65,
+      modulos: [], unidades: [],
+    }]);
+    fixture.detectChanges();
+
+    const card = fixture.nativeElement.querySelector('.bento-implantacoes') as HTMLElement;
+    expect(card.textContent).toContain('Projeto Aurora');
+    expect(card.textContent).toContain('65%');
+    expect(card.querySelector('[role="progressbar"]')?.getAttribute('aria-valuenow')).toBe('65');
+    (card.querySelector('.bento-implantacoes-open') as HTMLButtonElement).click();
+    expect(app.moduloAtivo()).toBe('implantacoes');
+  });
+
+  it('prepara o resumo e inicia a saudação por voz ao entrar', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    const live = TestBed.inject(GeminiLive);
+    const preparar = vi.spyOn(live, 'aquecerResumoMatinal').mockImplementation(() => undefined);
+    const conectar = vi.spyOn(live, 'connect').mockResolvedValue();
+
+    fixture.componentInstance['iniciarSessao']('Tuco');
+
+    expect(preparar).toHaveBeenCalledOnce();
+    expect(conectar).toHaveBeenCalledWith('VOZ', { cumprimentarAoEntrar: true });
+  });
+
+  it('reúne somente dados reais disponíveis para o resumo do dia', async () => {
+    const fixture = TestBed.createComponent(App);
+    await fixture.whenStable();
+    vi.spyOn(TestBed.inject(NotificacaoApi), 'avaliar').mockResolvedValue([{ id: '1', tipo: 'TREINO', titulo: 'Treino pendente', mensagem: 'Treinar hoje', estado: 'PENDENTE' }]);
+    vi.spyOn(TestBed.inject(NotificacaoApi), 'preferencias').mockResolvedValue({ metadiaria: null, aguaalvodiaria: 2000, aguahoje: 250 });
+    vi.spyOn(TestBed.inject(AcademiaApi), 'listar').mockResolvedValue([]);
+    vi.spyOn(TestBed.inject(FinanceiroApi), 'resumo').mockResolvedValue({ lancados: 2, pendentesrevisao: 1, pendentes: [] });
+
+    const resumo = await fixture.componentInstance['prepararDadosMatinais']();
+
+    expect(resumo).toContain('Treino pendente');
+    expect(resumo).toContain('250 de 2000 ml');
+    expect(resumo).toContain('1 lançamento(s) aguardando revisão');
+    expect(resumo).toContain('AGENDA: ainda sem integração');
   });
 
   it('aguarda a checagem da sessão antes de mostrar o login', async () => {

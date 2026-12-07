@@ -33,6 +33,13 @@ Migrações pelo IntelliJ: execute `br.com.zyven.MigrationApplication`.
 
 ## Fluxos disponíveis
 
+- Implantações: crie um projeto em **Implantações**, adicione etapas com pesos e
+  marque quais se repetem por unidade. Expanda projeto, etapa e unidade para ver
+  atividades, demandas, datas e documentos. A conclusão de uma atividade pode
+  exigir anexo; PDFs, imagens e texto simples (até 10 MB) abrem no próprio painel.
+  Atividades pendentes aparecem em **Tarefas** e as que têm data planejada em
+  **Agenda**. Pela conversa, peça ao Zyven para propor o plano; confira a prévia
+  e confirme em uma nova mensagem antes de gravar.
 - OFX: solte ou escolha o arquivo, peça a prévia a Zyven, confirme a importação e
   revise as categorias em Financeiro > Importações. Regras por termo e nomes
   corrigidos são lembrados para extratos futuros.

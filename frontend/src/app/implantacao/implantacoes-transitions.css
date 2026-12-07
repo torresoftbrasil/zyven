@@ -1,0 +1,8 @@
+:host .impl-shell details{position:relative;interpolate-size:allow-keywords}
+:host .impl-shell details::details-content{block-size:0;overflow:hidden;opacity:0;transition:block-size .48s cubic-bezier(.16,1,.3,1),opacity .3s ease,content-visibility .48s allow-discrete}
+:host .impl-shell details[open]::details-content{block-size:auto;opacity:1}
+:host .impl-shell details[open]::before{content:"";position:absolute;z-index:2;top:0;left:0;width:100%;height:2px;pointer-events:none;background:linear-gradient(90deg,transparent 4%,#91efff66,#d4faff 50%,#91efff66,transparent 96%);box-shadow:0 0 18px 3px #53dcf93d;animation:impl-card-scan .56s .08s cubic-bezier(.2,.75,.35,1) both}
+:host .impl-shell details[open]>:not(summary){animation:impl-card-content .38s .12s cubic-bezier(.16,1,.3,1) both}
+@keyframes impl-card-scan{0%{top:0;opacity:0;transform:scaleX(.2)}12%{opacity:1}78%{opacity:.75}100%{top:calc(100% - 2px);opacity:0;transform:scaleX(1)}}
+@keyframes impl-card-content{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){:host .impl-shell details::details-content{transition:none}:host .impl-shell details[open]::before,:host .impl-shell details[open]>:not(summary){animation:none}}

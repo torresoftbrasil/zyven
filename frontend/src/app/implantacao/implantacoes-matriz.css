@@ -1,0 +1,94 @@
+:host .impl-shell{gap:12px}
+:host .impl-header{align-items:center;padding:18px 20px}
+:host .impl-header h2{font-size:clamp(20px,2vw,27px)}
+:host .impl-overview{display:flex;flex-wrap:wrap;gap:8px}
+:host .impl-overview span{padding:8px 11px;border:1px solid #75dceb24;border-radius:7px;background:#0a1b24;color:#91aeb9;font:9px monospace;letter-spacing:.08em}
+:host .impl-overview b{margin-right:7px;color:#caf5fa;font-size:12px}
+:host .impl-layout{display:grid;grid-template-columns:1fr;gap:10px;min-width:0}
+:host .impl-project-nav{display:flex;flex-direction:row;align-items:center;gap:5px;min-width:0;overflow-x:auto;padding:4px 0 9px;border-bottom:1px solid #7be8ff25}
+:host .impl-eyebrow{color:#7fd8e5;font:10px monospace;letter-spacing:.12em}
+:host .impl-project-nav>.impl-eyebrow{display:none;padding:8px 9px 10px}
+:host .impl-project-choice{display:flex;flex:none;align-items:center;justify-content:space-between;gap:8px;width:auto;max-width:190px;min-height:44px;padding:8px 10px;border:1px solid transparent;border-radius:8px;background:transparent;color:#afc6cf;text-align:left;font:12px Manrope,Arial,sans-serif;cursor:pointer}
+:host .impl-project-choice span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:host .impl-project-choice small{color:#83d9e6;font:10px monospace}
+:host .impl-project-choice:hover,:host .impl-project-choice.active{border-color:#6cdbeb31;background:#1e425043;color:#f0fbff}
+:host .impl-main{min-width:0;padding:5px 0 24px}
+:host .impl-context{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:55px}
+:host .impl-context h3{margin:6px 0 0;color:#eefaff;font-size:clamp(18px,2vw,24px);font-weight:500}
+:host .impl-overall{display:grid;justify-items:end;gap:2px;flex:none}
+:host .impl-overall strong{color:#d8f9fc;font:18px monospace}
+:host .impl-overall span{color:#80a9b5;font:9px monospace;letter-spacing:.1em}
+:host .impl-modules{display:flex;align-items:end;gap:5px;min-height:58px;overflow-x:auto;border-bottom:1px solid #75dceb30}
+:host .impl-modules button{flex:none;min-height:44px;padding:0 13px;border:0;border-bottom:2px solid transparent;background:transparent;color:#8daab5;font:12px Manrope,Arial,sans-serif;white-space:nowrap;cursor:pointer}
+:host .impl-modules button.active{border-color:#8feeff;color:#eefaff;background:linear-gradient(transparent,#44c7df13)}
+:host .impl-modules button small{margin-left:8px;color:#8bdfeb;font:10px monospace}
+:host .impl-inline-action,:host .impl-matrix button{cursor:pointer}
+:host .impl-inline-action{min-height:40px;padding:0 10px;border:1px dashed #7be8ff30;border-radius:7px;background:transparent;color:#8cdae6;text-align:left;font:10px monospace;letter-spacing:.04em}
+:host .impl-inline-action:hover{border-color:#7be8ff78;background:#3ad0e30d}
+:host .impl-inline-input,:host .impl-task-input{min-width:140px;min-height:40px;width:100%;padding:8px 10px;border:1px solid #7be8ff83;border-radius:6px;background:#081923;color:#ecfbff;font:12px Manrope,Arial,sans-serif}
+:host .impl-matrix-intro{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:22px 0 11px}
+:host .impl-matrix-intro h4{margin:6px 0 0;font-size:15px;font-weight:600}
+:host .impl-module-title{display:flex;align-items:center;gap:9px}
+:host .impl-rename{padding:5px;border:0;background:transparent;color:#86c7d3;font:9px monospace;cursor:pointer}
+:host .impl-matrix-intro>span{color:#7796a2;font:9px monospace;letter-spacing:.1em}
+:host .impl-matrix-scroll{max-width:100%;overflow:auto;border:1px solid #6bd7e43d;border-radius:9px;background:#081720}
+:host .impl-matrix{width:max(100%,max-content);border-collapse:separate;border-spacing:0;text-align:left}
+:host .impl-matrix th,:host .impl-matrix td{height:68px;border-right:1px solid #73dce51f;border-bottom:1px solid #73dce51f}
+:host .impl-matrix tr:last-child th,:host .impl-matrix tr:last-child td{border-bottom:0}
+:host .impl-matrix th:last-child,:host .impl-matrix td:last-child{border-right:0}
+:host .impl-matrix thead th{min-width:210px;background:#0c202a}
+:host .impl-matrix thead th:first-child,:host .impl-matrix tbody th{position:sticky;left:0;z-index:2;min-width:145px;width:145px;padding:10px 12px;background:#0c1d27;color:#dceef2;font-size:12px;font-weight:500}
+:host .impl-matrix thead th:first-child{z-index:3;color:#8dc7d3;font:10px monospace;letter-spacing:.1em}
+:host .impl-matrix thead th button{display:grid;gap:5px;width:100%;height:100%;min-height:67px;padding:10px 12px;border:0;background:transparent;color:#e4f4f7;text-align:left;font-size:12px}
+:host .impl-matrix thead th button small{color:#8eb2bd;font:9px monospace}
+:host .impl-matrix tbody tr:hover th,:host .impl-matrix tbody tr:hover td{background:#102630}
+:host .impl-matrix td{min-width:210px;padding:6px;background:#091b25}
+:host .impl-cell{display:flex;align-items:center;justify-content:space-between;gap:7px;width:100%;min-height:53px;padding:9px;border:1px solid transparent;border-radius:7px;background:transparent;color:#a7bec7;text-align:left;font-size:11px;transition:border-color .15s ease,background .15s ease}
+:host .impl-cell:hover,:host .impl-cell.selected{border-color:#82ddec90;background:#65d8eb1c;color:#eefaff}
+:host .impl-cell.done{color:#a7e9d2;background:#43cba20f}
+:host .impl-cell.blocked{color:#ffc3c8;background:#d8748411}
+:host .impl-cell small{flex:none;color:inherit;font:10px monospace}
+:host .impl-add-column{min-width:150px!important;width:150px}
+:host .impl-add-column button{color:#8edfea!important;font:10px monospace!important}
+:host .impl-add-row th{height:50px!important;background:#081720!important}
+:host .impl-add-row td{height:50px!important}
+:host .impl-drawer-scrim{position:fixed;z-index:31;inset:0;display:block;border:0;background:#01080ec9;backdrop-filter:blur(4px)}
+:host .impl-drawer{position:fixed;z-index:32;top:0;right:0;bottom:0;display:flex;flex-direction:column;width:100%;border-top:1px solid #80dce86b;background:linear-gradient(155deg,#0d222d,#07141c);box-shadow:-25px 0 80px #0009;animation:impl-peek-in .36s cubic-bezier(.16,1,.3,1) both}
+:host .impl-drawer>header{display:flex;align-items:start;justify-content:space-between;gap:12px;padding:19px 20px;border-bottom:1px solid #7be8ff25}
+:host .impl-drawer h3{margin:8px 0 5px;color:#effaff;font-size:18px;font-weight:550}
+:host .impl-drawer header p{margin:0;color:#8faab4;font-size:11px;line-height:1.4}
+:host .impl-close{flex:none;width:44px;height:44px;border:1px solid #72d9e941;border-radius:8px;background:#132a35;color:#c7f6fa;font-size:24px;cursor:pointer}
+:host .impl-drawer-scroll{flex:1;overflow:auto;padding:16px 15px calc(110px + env(safe-area-inset-bottom))}
+:host .impl-properties{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+:host .impl-delete-substep{margin:0 12px 12px}
+:host .impl-properties label,:host .impl-properties .impl-property{display:grid;gap:7px;min-width:0;color:#87bcc9;font:9px monospace;letter-spacing:.08em}
+:host .impl-properties input,:host .impl-properties select{width:100%;min-width:0;min-height:40px;padding:7px 8px;border:1px solid #71dce645;border-radius:6px;background:#091b25;color:#e4f9fb;font:11px Manrope,Arial,sans-serif}
+:host .impl-drawer-progress{margin:15px 0;color:#9bdfe9;font:10px monospace}
+:host .impl-section-heading{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:22px 0 10px;padding-bottom:8px;border-bottom:1px solid #77d7e82a}
+:host .impl-section-heading h4{margin:0;color:#d8f1f5;font:11px monospace;letter-spacing:.08em}
+:host .impl-section-heading small,:host .impl-hint{color:#8aaab5;font-size:11px;line-height:1.5}
+:host .impl-milestone{margin:7px 0;border-bottom:1px solid #7be8ff1d}
+:host .impl-milestone summary{display:flex;justify-content:space-between;gap:8px;min-height:42px;padding:9px 2px;color:#dceef2;font-size:12px;cursor:pointer}
+:host .impl-milestone summary small{color:#8cc9d4;font:10px monospace;white-space:nowrap}
+:host .impl-checkline{display:flex;align-items:center;gap:8px;min-height:36px;color:#a7c2ca;font-size:11px}
+:host .impl-checkline input,:host .impl-task input[type=checkbox]{width:18px;height:18px;accent-color:#74d9d4}
+:host .impl-task-list{display:grid;gap:2px;padding:0 0 10px 12px}
+:host .impl-task{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-height:34px;padding:4px 0;border-bottom:1px solid #7be8ff0d}
+:host .impl-task>label:first-child{display:flex;align-items:center;gap:8px;flex:1;min-width:0;color:#d4e9ed;font-size:12px}
+:host .impl-task>label:first-child span{overflow-wrap:anywhere}
+:host .impl-task-menu .danger{color:#ffb2bc}
+:host .impl-task-delete{width:32px;height:32px;border:0;background:transparent;color:#829da6;font-size:19px;cursor:pointer}
+:host .impl-task-delete:hover{color:#ffacb7}
+:host .impl-task .impl-upload{min-height:30px;margin:0;padding:0 6px;border:0;color:#80bfcb;font:9px monospace}
+:host .impl-document{max-width:100%;padding:3px 6px;border:0;background:transparent;color:#91dfe8;font:9px monospace;text-align:left;cursor:pointer}
+:host .impl-task-input{min-height:38px;border-color:transparent;background:transparent;color:#c9e7ec}
+:host .impl-task-input:focus{border-color:#7be8ff65;background:#0b202a}
+:host .impl-task-input{min-height:44px;border:1px solid #72d9eb48;border-radius:8px;background:#0d2832;padding:9px 12px;transition:border-color .18s ease,background .18s ease}
+:host .impl-task-input::placeholder{color:#8bb3bf}
+:host .impl-task-input:hover{border-color:#72d9eb80;background:#12323d}
+:host .impl-shell>.impl-message{position:fixed;z-index:55;top:calc(82px + env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));box-sizing:border-box;max-width:min(420px,calc(100vw - 28px));margin:0;padding:12px 15px;box-shadow:0 16px 40px #0009;pointer-events:none}
+@media(max-width:640px){:host .impl-shell>.impl-message{top:calc(72px + env(safe-area-inset-top));right:14px;left:14px;max-width:none}}
+:host .impl-notes{width:100%;min-height:110px;padding:11px;border:1px solid #78ddeb38;border-radius:7px;background:#081923;color:#e4f7fa;font:12px Manrope,Arial,sans-serif;resize:vertical}
+:host :is(button,input,textarea,select,summary):focus-visible{outline:2px solid #a4f7ff;outline-offset:2px}
+@keyframes impl-peek-in{from{opacity:0;transform:translateX(32px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){:host .impl-drawer{animation:none}:host .impl-cell{transition:none}}
