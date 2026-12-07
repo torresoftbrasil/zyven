@@ -15,8 +15,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 public class MatrizImplantacaoStore {
     private final JdbcTemplate jdbc;
+    private final ArquivoImplantacaoStore arquivos;
 
-    public MatrizImplantacaoStore(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+    public MatrizImplantacaoStore(JdbcTemplate jdbc, ArquivoImplantacaoStore arquivos) { this.jdbc = jdbc; this.arquivos = arquivos; }
 
     public record Projeto(UUID id, String nome, int progresso, List<Unidade> unidades, List<Modulo> modulos) { }
     public record Unidade(UUID id, String nome, int ordem) { }
@@ -144,8 +145,9 @@ public class MatrizImplantacaoStore {
                 marcoId, projetoId, projetoId);
         if (existe == null || existe == 0) throw new IllegalArgumentException("Subetapa da frente não encontrada neste projeto");
         UUID id = UUID.randomUUID();
-        jdbc.update("insert into documentoimplantacao (id, marcoid, nome, tipo, tamanho, conteudo) values (?, ?, ?, ?, ?, ?)",
-                id, marcoId, nome, tipo, conteudo.length, conteudo);
+        var gravado = arquivos.gravar(id, conteudo);
+        jdbc.update("insert into documentoimplantacao (id, marcoid, nome, tipo, tamanho, chavearquivo, sha256) values (?, ?, ?, ?, ?, ?, ?)",
+                id, marcoId, nome, tipo, conteudo.length, gravado.chave(), gravado.sha256());
         return new Documento(id, nome, tipo);
     }
 

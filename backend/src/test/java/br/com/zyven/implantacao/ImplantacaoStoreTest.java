@@ -21,6 +21,7 @@ import org.springframework.jdbc.datasource.init.ScriptUtils;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -61,6 +62,8 @@ class ImplantacaoStoreTest {
         assertThrows(IllegalArgumentException.class, () -> store.atualizarAtividade(idProjeto, treino.id(), "CONCLUIDA", "Feito", null, null, null));
         var anexo = store.anexar(idProjeto, treino.id(), "presenca.pdf", "application/pdf", new byte[]{1, 2});
         assertEquals("presenca.pdf", store.arquivo(anexo.id()).nome());
+        assertArrayEquals(new byte[]{1, 2}, store.arquivo(anexo.id()).conteudo());
+        assertEquals(0, jdbc.queryForObject("select count(*) from documentoimplantacao where id = ? and conteudo is not null", Integer.class, anexo.id()));
         projeto = store.atualizarAtividade(idProjeto, treino.id(), "CONCLUIDA", "Feito", null, null, null);
         assertEquals(75, projeto.progresso());
         assertTrue(store.pendencias().stream().anyMatch(item -> item.atividade().titulo().equals("Treinamento inicial")));

@@ -21,8 +21,11 @@ import org.springframework.transaction.annotation.Transactional;
 public class HistoricoImplantacaoStore {
     private final JdbcTemplate jdbc;
     private final MatrizImplantacaoStore matriz;
+    private final ArquivoImplantacaoStore arquivos;
 
-    public HistoricoImplantacaoStore(JdbcTemplate jdbc, MatrizImplantacaoStore matriz) { this.jdbc = jdbc; this.matriz = matriz; }
+    public HistoricoImplantacaoStore(JdbcTemplate jdbc, MatrizImplantacaoStore matriz, ArquivoImplantacaoStore arquivos) {
+        this.jdbc = jdbc; this.matriz = matriz; this.arquivos = arquivos;
+    }
 
     public record Evento(String quando, String entidade, String acao, String etapa, String unidade, String dados) { }
     public record Evidencia(String quando, String etapa, String unidade, String nome, String tipo, String texto) { }
@@ -47,7 +50,7 @@ public class HistoricoImplantacaoStore {
         String filtroDocumento = projetoId == null ? "" : " and e.projetoid = ?";
         List<Object> parametrosDocumento = new ArrayList<>(List.of(inicio, fim.plusDays(1)));
         if (projetoId != null) parametrosDocumento.add(projetoId);
-        List<Evidencia> evidencias = jdbc.query("select d.datacadastro, d.nome, d.tipo, d.conteudo, e.nome etapa, u.nome unidade "
+        List<Evidencia> evidencias = jdbc.query("select d.datacadastro, d.nome, d.tipo, d.conteudo, d.chavearquivo, d.sha256, e.nome etapa, u.nome unidade "
                         + "from documentoimplantacao d left join atividadeimplantacao a on a.id = d.atividadeid "
                         + "left join marcoimplantacao m on m.id = d.marcoid "
                         + "join etapaimplantacao e on e.id = coalesce(a.etapaid, m.etapaid) "
@@ -55,9 +58,14 @@ public class HistoricoImplantacaoStore {
                         + "where d.datacadastro >= ? and d.datacadastro < ?" + filtroDocumento + " order by d.datacadastro desc limit 61",
                 (r, n) -> new Evidencia(r.getObject("datacadastro", OffsetDateTime.class).toString(), r.getString("etapa"),
                         r.getString("unidade"), r.getString("nome"), r.getString("tipo"),
-                        extrairTexto(r.getString("tipo"), r.getBytes("conteudo"))), parametrosDocumento.toArray());
+                        extrairTexto(r.getString("tipo"), conteudo(r.getBytes("conteudo"),
+                                r.getObject("chavearquivo", UUID.class), r.getString("sha256")))), parametrosDocumento.toArray());
         return new Contexto(inicio, fim, projetos, eventos.stream().limit(500).toList(), evidencias.stream().limit(60).toList(),
                 eventos.size() > 500, evidencias.size() > 60);
+    }
+
+    private byte[] conteudo(byte[] legado, UUID chave, String sha256) {
+        return legado != null ? legado : arquivos.ler(chave, sha256);
     }
 
     private String extrairTexto(String tipo, byte[] conteudo) {

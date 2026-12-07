@@ -81,6 +81,11 @@ Every screen must preserve the approved Zyven language:
   requested period. Readable text from TXT, PDF, DOCX, and ODT evidence is
   available; images need a separate vision/OCR path. Do not claim to know the
   content of an image or a pre-history change that was never recorded.
+- Implantation attachments are stored under the private persistent Zyven volume
+  with a UUID file key and SHA-256 recorded in PostgreSQL. Keep files immutable;
+  a database dump plus the keyed files and manifest must remain sufficient for
+  disaster recovery. Run and verify the daily backup before relying on production
+  uploads; the Google Drive target must use a dedicated encrypted rclone remote.
 
 - Deep navy and graphite surfaces, cold white text, cyan lighting.
 - Magenta only for exceptional status or a restrained secondary accent.

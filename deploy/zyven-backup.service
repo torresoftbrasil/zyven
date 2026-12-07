@@ -1,0 +1,12 @@
+[Unit]
+Description=Backup do banco e dos anexos do Zyven
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=root
+UMask=0077
+ExecStart=/usr/bin/flock --no-fork --wait 300 /run/zyven-backup.lock /usr/bin/python3 /opt/torresoft/apps/zyven/deploy/backup.py
+TimeoutStartSec=2h

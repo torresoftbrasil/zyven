@@ -19,8 +19,9 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 public class ImplantacaoStore {
     private final JdbcTemplate jdbc;
+    private final ArquivoImplantacaoStore arquivos;
 
-    public ImplantacaoStore(JdbcTemplate jdbc) { this.jdbc = jdbc; }
+    public ImplantacaoStore(JdbcTemplate jdbc, ArquivoImplantacaoStore arquivos) { this.jdbc = jdbc; this.arquivos = arquivos; }
 
     public record Projeto(UUID id, String nome, String descricao, int progresso, List<Etapa> etapas, List<Unidade> unidades, List<Exigencia> exigencias) { }
     public record Etapa(UUID id, String nome, BigDecimal peso, boolean porunidade, int progresso, List<Atividade> atividades) { }
@@ -276,8 +277,9 @@ public class ImplantacaoStore {
         if (exigenciaId != null && atividade.exigencias().stream().noneMatch(e -> e.id().equals(exigenciaId)))
             throw new IllegalArgumentException("Exigência não vinculada a esta atividade");
         UUID id = UUID.randomUUID();
-        jdbc.update("insert into documentoimplantacao (id, atividadeid, exigenciaid, nome, tipo, tamanho, conteudo) values (?, ?, ?, ?, ?, ?, ?)",
-                id, atividadeId, exigenciaId, nome, tipo, conteudo.length, conteudo);
+        var gravado = arquivos.gravar(id, conteudo);
+        jdbc.update("insert into documentoimplantacao (id, atividadeid, exigenciaid, nome, tipo, tamanho, chavearquivo, sha256) values (?, ?, ?, ?, ?, ?, ?, ?)",
+                id, atividadeId, exigenciaId, nome, tipo, conteudo.length, gravado.chave(), gravado.sha256());
         return new Documento(id, nome, tipo, conteudo.length, exigenciaId);
     }
 
@@ -347,9 +349,11 @@ public class ImplantacaoStore {
 
     @Transactional(readOnly = true)
     public Arquivo arquivo(UUID id) {
-        return jdbc.query("select nome, tipo, conteudo from documentoimplantacao where id = ?", rs -> {
+        return jdbc.query("select nome, tipo, conteudo, chavearquivo, sha256 from documentoimplantacao where id = ?", rs -> {
             if (!rs.next()) throw new IllegalArgumentException("Documento não encontrado");
-            return new Arquivo(rs.getString("nome"), rs.getString("tipo"), rs.getBytes("conteudo"));
+            byte[] conteudo = rs.getBytes("conteudo");
+            if (conteudo == null) conteudo = arquivos.ler(rs.getObject("chavearquivo", UUID.class), rs.getString("sha256"));
+            return new Arquivo(rs.getString("nome"), rs.getString("tipo"), conteudo);
         }, id);
     }
 
