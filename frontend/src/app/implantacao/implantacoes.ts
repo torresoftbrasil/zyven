@@ -28,6 +28,7 @@ export class Implantacoes implements OnInit {
   readonly editorUnidadeId = signal<string | null>(null);
   readonly unidadeParaExcluir = signal<UnidadeMatriz | null>(null);
   readonly editorTarefa = signal<string | null>(null);
+  readonly todasFrentesNovaTarefa = signal(false);
   readonly menuTarefaId = signal<string | null>(null);
   readonly menuAnexoId = signal<string | null>(null);
   readonly agendamentoAberto = signal(false);
@@ -76,9 +77,9 @@ export class Implantacoes implements OnInit {
     this.menuUnidadeId.set(null); this.editorUnidadeId.set(null); this.unidadeParaExcluir.set(null);
   }
   selecionarModulo(modulo: ModuloMatriz): void { this.moduloId.set(modulo.id); this.selecao.set(null); this.editor.set(null); }
-  abrirCelula(etapa: EtapaMatriz, unidade: UnidadeMatriz): void { this.selecao.set({ etapaId: etapa.id, unidadeId: unidade.id }); this.editor.set(null); }
-  configurarEtapa(etapa: EtapaMatriz): void { this.selecao.set({ etapaId: etapa.id, unidadeId: null }); this.editor.set(null); }
-  fecharGaveta(): void { this.selecao.set(null); this.editorTarefa.set(null); this.scannerMarco.set(null); this.agendamentoAberto.set(false); }
+  abrirCelula(etapa: EtapaMatriz, unidade: UnidadeMatriz): void { this.selecao.set({ etapaId: etapa.id, unidadeId: unidade.id }); this.todasFrentesNovaTarefa.set(false); this.editor.set(null); }
+  configurarEtapa(etapa: EtapaMatriz): void { this.selecao.set({ etapaId: etapa.id, unidadeId: null }); this.todasFrentesNovaTarefa.set(false); this.editor.set(null); }
+  fecharGaveta(): void { this.selecao.set(null); this.editorTarefa.set(null); this.todasFrentesNovaTarefa.set(false); this.scannerMarco.set(null); this.agendamentoAberto.set(false); }
   fecharDocumento(): void { this.documentoAberto.set(null); }
   abrirScanner(marco: MarcoMatriz): void {
     this.erro.set(''); this.scannerMarco.set(marco);
@@ -89,7 +90,7 @@ export class Implantacoes implements OnInit {
   iniciarEditor(editor: Editor): void {
     this.editorUnidadeId.set(null); this.menuUnidadeId.set(null);
     this.editor.set(editor);
-    requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.impl-inline-input')?.focus());
+    requestAnimationFrame(() => [...document.querySelectorAll<HTMLInputElement>('.impl-inline-input')].find(campo => campo.getClientRects().length > 0)?.focus());
   }
   cancelarEditor(): void { this.editor.set(null); }
   alternarMenuUnidade(unidadeId: string): void {
@@ -97,7 +98,7 @@ export class Implantacoes implements OnInit {
   }
   iniciarEdicaoUnidade(unidade: UnidadeMatriz): void {
     this.menuUnidadeId.set(null); this.editor.set(null); this.editorUnidadeId.set(unidade.id);
-    requestAnimationFrame(() => document.querySelector<HTMLInputElement>('.impl-unit-edit')?.focus());
+    requestAnimationFrame(() => [...document.querySelectorAll<HTMLInputElement>('.impl-unit-edit')].find(campo => campo.getClientRects().length > 0)?.focus());
   }
   salvarNomeUnidade(evento: Event, unidade: UnidadeMatriz): void {
     evento.preventDefault();
@@ -167,8 +168,11 @@ export class Implantacoes implements OnInit {
     const titulo = campo.value.trim(); const projeto = this.projeto(); const etapa = this.etapa();
     if (!titulo || !projeto || !etapa || this.operando()) return;
     const unidadeId = this.selecao()?.unidadeId ?? null;
-    void this.executar(() => this.matriz.criarTarefa(projeto.id, etapa.id, unidadeId, marco?.id ?? null, titulo),
-      'Tarefa criada.', () => { campo.value = ''; campo.focus(); });
+    const todas = unidadeId !== null && marco === null && this.todasFrentesNovaTarefa();
+    void this.executar(() => todas
+      ? this.matriz.criarTarefaTodasFrentes(projeto.id, etapa.id, titulo)
+      : this.matriz.criarTarefa(projeto.id, etapa.id, unidadeId, marco?.id ?? null, titulo),
+      todas ? 'Tarefa criada nas frentes aplicáveis.' : 'Tarefa criada.', () => { campo.value = ''; campo.focus(); });
   }
 
   atualizarEtapa(campo: 'nome' | 'peso', valor: string): void {
@@ -288,6 +292,15 @@ export class Implantacoes implements OnInit {
 
   celulaDaEtapa(etapa: EtapaMatriz, unidade: UnidadeMatriz): CelulaMatriz | null {
     return etapa.celulas.find(item => item.unidadeid === unidade.id) ?? null;
+  }
+  etapasAplicaveis(unidade: UnidadeMatriz, modulo: ModuloMatriz): number {
+    return modulo.etapas.filter(etapa => this.celulaDaEtapa(etapa, unidade)?.estado !== 'NAO_APLICA').length;
+  }
+  etapasConcluidas(unidade: UnidadeMatriz, modulo: ModuloMatriz): number {
+    return modulo.etapas.filter(etapa => {
+      const celula = this.celulaDaEtapa(etapa, unidade);
+      return celula?.estado !== 'NAO_APLICA' && celula?.progresso === 100;
+    }).length;
   }
   etiqueta(celula: CelulaMatriz | null): string {
     if (celula?.estado === 'NAO_APLICA') return 'Fora do escopo';

@@ -1,11 +1,6 @@
-<section class="impl-shell" aria-labelledby="tituloImplantacoes">
-  <header class="impl-header">
-    <div><span>ÁREA DE TRABALHO // IMPLANTAÇÕES</span><h2 id="tituloImplantacoes">Tudo que falta, em contexto.</h2><p>Projetos, módulos e entregas por frente em um só lugar.</p></div>
-    <button type="button" (click)="recarregar()" [disabled]="carregando()">ATUALIZAR</button>
-  </header>
+<section class="impl-shell" aria-label="Implantações">
   @if (erro()) { <p class="impl-message error" role="alert">{{ erro() }}</p> }
   @if (aviso()) { <p class="impl-message" role="status">{{ aviso() }}</p> }
-  <div class="impl-overview" aria-label="Resumo de implantação"><span><b>{{ pendencias().length }}</b> A FAZER</span><span><b>{{ compromissos().length }}</b> NA AGENDA</span><span><b>{{ projetos().length }}</b> PROJETOS</span></div>
 
   <div class="impl-layout">
     <aside class="impl-project-nav" aria-label="Projetos">
@@ -50,6 +45,36 @@
               </tbody>
             </table>
           </div>
+          <section class="impl-front-list" aria-label="Frentes de execução">
+            @for (frente of ativo.unidades; track frente.id) {
+              <details class="impl-front">
+                <summary><span class="impl-front-name">{{ frente.nome }}</span><span class="impl-front-count">{{ etapasConcluidas(frente, moduloAtivo) }}/{{ etapasAplicaveis(frente, moduloAtivo) }} ETAPAS</span><span class="impl-front-chevron" aria-hidden="true">⌄</span></summary>
+                <div class="impl-front-body">
+                  <div class="impl-front-actions">
+                    @if (editorUnidadeId() === frente.id) {
+                      <input class="impl-inline-input impl-unit-edit" [attr.aria-label]="'Novo nome da frente ' + frente.nome" [value]="frente.nome" maxlength="180" (keydown.enter)="salvarNomeUnidade($event, frente)" (keydown)="cancelarEdicaoUnidade($event)" (blur)="salvarNomeUnidade($event, frente)">
+                    } @else {
+                      <button type="button" (click)="iniciarEdicaoUnidade(frente)">RENOMEAR FRENTE</button>
+                      @if (frente.ordem > 0) { <button type="button" (click)="pedirExclusaoUnidade(frente)">EXCLUIR</button> }
+                    }
+                  </div>
+                  @for (etapaItem of moduloAtivo.etapas; track etapaItem.id) {
+                    @let celulaItem = celulaDaEtapa(etapaItem, frente);
+                    <button type="button" class="impl-front-stage" [disabled]="celulaItem?.estado === 'NAO_APLICA'" (click)="abrirCelula(etapaItem, frente)">
+                      <span class="impl-front-stage-main"><strong>{{ etapaItem.nome }}</strong><small>{{ etiqueta(celulaItem) }}</small></span><span class="impl-front-stage-progress">{{ celulaItem?.estado === 'NAO_APLICA' ? '—' : (celulaItem?.progresso ?? 0) + '%' }}</span><span aria-hidden="true">›</span>
+                    </button>
+                  }
+                </div>
+              </details>
+            }
+            @if (editor() === 'unidade') { <input class="impl-inline-input" aria-label="Nome da nova frente de execução" placeholder="Nova frente de execução" maxlength="180" (keydown.enter)="criarInline($event, 'unidade')" (keydown)="cancelarSeVazio($event)" (blur)="criarInline($event, 'unidade')"> }
+            @else { <button type="button" class="impl-front-add" (click)="iniciarEditor('unidade')">+ ADICIONAR FRENTE</button> }
+            <details class="impl-stage-setup"><summary>CONFIGURAR ETAPAS <span aria-hidden="true">⌄</span></summary><div>
+              @for (etapaItem of moduloAtivo.etapas; track etapaItem.id) { <button type="button" (click)="configurarEtapa(etapaItem)">{{ etapaItem.nome }} <span>CONFIGURAR ↗</span></button> }
+              @if (editor() === 'etapa') { <input class="impl-inline-input" aria-label="Nome da nova etapa" placeholder="Nome da etapa" maxlength="180" (keydown.enter)="criarInline($event, 'etapa')" (keydown)="cancelarSeVazio($event)" (blur)="criarInline($event, 'etapa')"> }
+              @else { <button type="button" (click)="iniciarEditor('etapa')">+ NOVA ETAPA</button> }
+            </div></details>
+          </section>
         } @else { <p class="impl-empty">Crie o primeiro módulo contratado para montar a matriz de execução.</p> }
       } @else { <p class="impl-empty">Crie um projeto para começar a implantação.</p> }
     </div>
@@ -60,7 +85,7 @@
 
 @if (selecao() && etapa(); as etapaAtiva) {
   <button type="button" class="impl-drawer-scrim" aria-label="Fechar detalhes da etapa" (click)="fecharGaveta()"></button>
-  <aside class="impl-drawer" role="dialog" aria-modal="false" [attr.aria-label]="unidade() ? 'Execução da etapa na frente' : 'Configuração padrão da etapa'">
+  <aside class="impl-drawer" role="dialog" aria-modal="true" [attr.aria-label]="unidade() ? 'Execução da etapa na frente' : 'Configuração padrão da etapa'">
     <header><div><span class="impl-eyebrow">{{ unidade() ? 'EXECUÇÃO DA FRENTE' : 'CONFIGURAÇÃO DO MÓDULO' }}</span><h3>{{ etapaAtiva.nome }}</h3><p>{{ unidade()?.nome ?? 'MODELO PADRÃO' }} · {{ modulo()?.nome }} · {{ projeto()?.nome }}</p></div><button type="button" class="impl-close" aria-label="Fechar detalhes" (click)="fecharGaveta()">×</button></header>
     <div class="impl-drawer-scroll">
       @if (unidade(); as unidadeAtiva) {
@@ -119,6 +144,7 @@
       @for (documento of tarefa.documentos; track documento.id) { <button type="button" class="impl-document" (click)="abrirDocumento(documento.id, documento.nome)">▤ {{ documento.nome }}</button> }
     </div> }
     <input class="impl-task-input" [attr.aria-label]="marco ? 'Adicionar tarefa em ' + marco.nome : 'Adicionar tarefa avulsa'" placeholder="+ Adicionar tarefa…" maxlength="180" (keydown.enter)="criarTarefa($event, marco)" (keydown)="cancelarSeVazio($event)">
+    @if (!marco && unidade()) { <label class="impl-task-scope"><input type="checkbox" [checked]="todasFrentesNovaTarefa()" (change)="todasFrentesNovaTarefa.set($any($event.target).checked)"><span>Adicionar em todas as frentes aplicáveis</span></label> }
   </div>
 </ng-template>
 

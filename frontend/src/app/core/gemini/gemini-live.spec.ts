@@ -103,7 +103,7 @@ describe('GeminiLive', () => {
       expect(audioState.status()).toBe('AGUARDANDO ZYVEN');
       expect(criarSessao).not.toHaveBeenCalled();
       const conectar = vi.spyOn(live, 'connect').mockResolvedValue();
-      reconhecimento.onresult?.({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript: 'Zyven, abra minhas tarefas' } }] });
+      reconhecimento.onresult?.({ resultIndex: 0, results: [{ isFinal: true, 0: { transcript: 'Zeven, abra minhas tarefas' } }] });
       expect(conectar).toHaveBeenCalledWith('VOZ');
       expect(reconhecimento.stop).toHaveBeenCalledOnce();
     } finally {

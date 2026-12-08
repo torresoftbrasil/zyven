@@ -167,6 +167,28 @@ class ImplantacaoStoreTest {
     }
 
     @Test
+    void criaDemandaEmTodasAsFrentesAplicaveisComCopiasIndependentes() {
+        var id = store.criarProjeto("Demandas por frente", "").id();
+        var modulo = matriz.obter(id).modulos().getFirst();
+        var etapa = matriz.criarEtapa(id, modulo.id(), "Validação").modulos().getFirst().etapas().getFirst();
+        var iptu = matriz.criarUnidade(id, "IPTU").unidades().get(1);
+        var iss = matriz.criarUnidade(id, "ISS").unidades().get(2);
+        var foraDoEscopo = matriz.criarUnidade(id, "Protocolo").unidades().get(3);
+        matriz.configurarAplicacao(id, etapa.id(), false, List.of(iptu.id(), iss.id()));
+
+        var atualizado = matriz.criarTarefaTodasFrentes(id, etapa.id(), "Conferir migração")
+                .modulos().getFirst().etapas().getFirst();
+        assertEquals(0, atualizado.celulas().getFirst().tarefas().size());
+        assertEquals(1, atualizado.celulas().get(1).tarefas().size());
+        assertEquals(1, atualizado.celulas().get(2).tarefas().size());
+        assertEquals(0, atualizado.celulas().get(3).tarefas().size());
+        assertEquals("NAO_APLICA", atualizado.celulas().get(3).estado());
+        assertTrue(!atualizado.celulas().get(1).tarefas().getFirst().id()
+                .equals(atualizado.celulas().get(2).tarefas().getFirst().id()));
+        assertEquals(foraDoEscopo.id(), atualizado.celulas().get(3).unidadeid());
+    }
+
+    @Test
     void historicoIncluiNotasEventosETextoDeEvidencias() {
         var projeto = store.criarProjeto("Histórico", "");
         var id = projeto.id();

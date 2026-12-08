@@ -39,6 +39,9 @@ export class ImplantacaoMatrizApi {
   criarTarefa(projetoId: string, etapaId: string, unidadeid: string | null, marcoid: string | null, titulo: string): Promise<ProjetoMatriz> {
     return this.request(`${this.base}/${projetoId}/etapas/${etapaId}/tarefas`, 'POST', { unidadeid, marcoid, titulo });
   }
+  criarTarefaTodasFrentes(projetoId: string, etapaId: string, titulo: string): Promise<ProjetoMatriz> {
+    return this.request(`${this.base}/${projetoId}/etapas/${etapaId}/tarefas/todasfrentes`, 'POST', { titulo });
+  }
   atualizarTarefa(projetoId: string, tarefaId: string, estado: EstadoMatriz): Promise<ProjetoMatriz> {
     return this.request(`${this.base}/${projetoId}/tarefas/${tarefaId}`, 'PATCH', { estado });
   }

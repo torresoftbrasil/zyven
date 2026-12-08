@@ -240,18 +240,11 @@ body { overflow-x: hidden; overflow-y: auto; background: #0b141b; }
 .financial-preview>div:first-child{border-top:0}.financial-preview>div>span{display:grid;gap:4px;min-width:0}.financial-preview strong{overflow:hidden;color:#e7f7fa;font-size:12px;font-weight:550;text-overflow:ellipsis;white-space:nowrap}.financial-preview small{color:#8ca7b2;font-size:10px}.financial-preview b{flex:none;color:#d2f5fa;font:11px monospace}
 @media(max-width:640px){.financial-overview{gap:11px}.financial-hero{grid-template-columns:1fr;gap:16px;min-height:0;padding:20px}.financial-count{justify-items:start;min-width:0;width:max-content;padding:12px 16px}.financial-count strong{font-size:31px}.financial-summary{gap:10px}.financial-summary>div{padding:14px}.financial-summary span{font-size:8px}.financial-summary strong{font-size:23px}.financial-next{align-items:stretch;flex-direction:column;padding:17px}.financial-next button{width:100%}.financial-preview>div{padding:12px 14px}}
 
-/* Espectro de voz flutuante, sem barra ou moldura. */
 app-root .assistant-dock.assistant-dock{left:50%;bottom:max(8px,env(safe-area-inset-bottom));align-items:center;gap:4px;width:min(720px,calc(100% - 28px));height:100px;padding:0;transform:translateX(-50%);border:0;border-radius:0;background:transparent;box-shadow:none;backdrop-filter:none}
-app-root .voice-stack{display:flex;flex:1;flex-direction:column;min-width:0;height:100%}
-app-root .voice-spectrum{position:relative;display:block;flex:1;min-width:0;min-height:44px;width:100%;padding:0;border:0;background:transparent;color:#c9faff;cursor:pointer;touch-action:none}
-app-root .voice-spectrum app-voice-waveform{pointer-events:none}
-app-root .voice-mic-toggle{align-self:center;flex:none;min-height:44px;padding:0 16px;border:0;background:transparent;color:#77aab8;font:9px monospace;letter-spacing:.18em;cursor:pointer}
-app-root .voice-mic-toggle.active{color:#c6f7ff}
-app-root .voice-spectrum:focus-visible,app-root .voice-mic-toggle:focus-visible{outline:2px solid #9cf5ff;outline-offset:2px;border-radius:8px}
 app-root .assistant-dock .attachment-control{flex:none}
 app-root .assistant-dock .attachment-trigger{min-width:44px;width:44px;height:44px;border-color:#61cfe762;background:#071923d9;box-shadow:0 0 16px #32c5e421}
 app-root .assistant-dock .attachment-menu{top:auto;right:0;bottom:62px;left:auto;transform:none}
-@media(max-width:640px){app-root .assistant-dock.assistant-dock{bottom:max(3px,env(safe-area-inset-bottom));width:calc(100% - 16px);height:96px}app-root .voice-mic-toggle{font-size:8px;letter-spacing:.12em}app-root .chat-panel.chat-panel{top:auto;bottom:0;height:50dvh;min-height:310px;padding-bottom:calc(108px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0}app-root .chat-panel .chat-messages{min-height:0}}
+@media(max-width:640px){app-root .assistant-dock.assistant-dock{bottom:max(3px,env(safe-area-inset-bottom));width:calc(100% - 16px);height:96px}app-root .chat-panel.chat-panel{top:auto;bottom:0;height:50dvh;min-height:310px;padding-bottom:calc(108px + env(safe-area-inset-bottom));border-radius:18px 18px 0 0}app-root .chat-panel .chat-messages{min-height:0}}
 app-root .chat-panel.chat-panel{height:min(50dvh,520px)}
 app-root .assistant-dock.voice-idle{justify-content:space-between;height:56px;pointer-events:none}
 app-root .assistant-dock.voice-idle>*{pointer-events:auto}
@@ -267,3 +260,26 @@ app-root .chat-header-actions button{flex:none;min-width:44px;min-height:44px}
 @media(max-width:640px){app-root .assistant-dock.voice-idle{height:52px}app-root .chat-panel.chat-panel{padding-bottom:max(16px,env(safe-area-inset-bottom))}}
 html:has(.workspace.implantacoes-fullscreen),body:has(.workspace.implantacoes-fullscreen){scrollbar-width:none;-ms-overflow-style:none}
 html:has(.workspace.implantacoes-fullscreen)::-webkit-scrollbar,body:has(.workspace.implantacoes-fullscreen)::-webkit-scrollbar{display:none}
+
+/* A implantação ocupa o viewport; elementos fixos internos deixam de herdar a transformação do painel. */
+app-root .workspace.implantacoes-fullscreen{inset:0;left:0;bottom:0;z-index:30;box-sizing:border-box;width:100%;height:100dvh;padding:calc(18px + env(safe-area-inset-top)) clamp(18px,3vw,48px) max(28px,env(safe-area-inset-bottom));transform:none;clip-path:none;border:0;border-radius:0;background:#07131c;backdrop-filter:none;animation:impl-workspace-in .35s ease both}
+app-root .workspace.implantacoes-fullscreen.closing{animation:impl-workspace-out .3s ease both}
+app-root .workspace.implantacoes-fullscreen::before{display:none}
+app-root .workspace.implantacoes-fullscreen .panel-header{padding-bottom:14px;border-bottom:1px solid #7be8ff24}
+app-root .workspace.implantacoes-fullscreen .panel-header .actions button{min-width:44px;min-height:44px}
+body:has(.workspace.implantacoes-fullscreen) .topbar{visibility:hidden}
+@keyframes impl-workspace-in{from{opacity:0}to{opacity:1}}
+@keyframes impl-workspace-out{from{opacity:1}to{opacity:0}}
+
+app-root .assistant-dock .zyven-orb{position:relative;overflow:hidden;width:54px;height:54px;border-radius:15px;touch-action:none}
+app-root .assistant-dock .zyven-orb.voice-active{border-color:#9cefff;background:#0c2935;box-shadow:0 0 24px #3ed8f46b,inset 0 0 14px #52d8f329}
+app-root .assistant-dock .zyven-orb .brand-mark{position:relative;z-index:1}
+app-root .assistant-dock .zyven-orb .orb-waveform{position:absolute;z-index:2;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);opacity:.9;pointer-events:none}
+app-root .assistant-dock .zyven-orb.voice-active .brand-mark{opacity:.32}
+app-root .assistant-dock .zyven-orb:focus-visible{outline:2px solid #9cf5ff;outline-offset:2px}
+@media(max-width:640px){
+  app-root .workspace.implantacoes-fullscreen{padding:calc(8px + env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom))}
+  app-root :is(input:not([type=checkbox]),textarea,select){font-size:16px!important}
+  app-root{scrollbar-width:none}
+  app-root::-webkit-scrollbar{display:none}
+}

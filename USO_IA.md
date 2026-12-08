@@ -129,16 +129,17 @@ uma nova linha antes de enviar uma integração para produção.
 | Em experimentação | Busca de vídeo de execução | Gemini 3.1 Flash Lite (`gemini-3.1-flash-lite`) com Google Search | Encontrar URL pública do YouTube para um exercício escolhido pelo usuário | Somente nome do exercício | Produto/Backend | Busca sob demanda. Em 25/11/2026 a API local retornou 429 de cota para grounding; o usuário pode colar manualmente um link do YouTube até a cota voltar. Vídeos externos podem ser removidos, bloquear incorporação ou mostrar execução inadequada; o usuário deve conferir. |
 | Em experimentação | Texto de notificações | Gemini 3.5 Flash Lite (`gemini-3.5-flash-lite`) | Redigir lembretes curtos e humanos para meta de despesas, treino e água | Apenas tipo e fato agregado (porcentagem acima da meta, treino previsto, água abaixo da meta), sem descrição de transações ou foto | Produto/Backend | Fallback determinístico quando o modelo falha. Gerar uma vez por sugestão; evitar conselhos médicos e julgamento. A entrega atual ocorre com o app aberto e permissão do navegador; push remoto fica para outra etapa. Avaliar custo e privacidade antes da produção. |
 
-Ao abrir após a autenticação, o aplicativo solicita acesso ao microfone, cria
-uma sessão Live e cumprimenta Tuco por voz após a autorização. Enquanto a voz
-está pausada e o app permanece aberto, o reconhecimento de fala do navegador
-aguarda “Zyven” e só então solicita outro token efêmero e retoma o Gemini Live.
-Tocar no espectro alterna entre a sessão Live e a espera pela palavra de chamada. Frases
+No celular, após a autenticação, o Gemini Live permanece inativo. Enquanto o app
+está aberto e o navegador oferece reconhecimento de fala, o Zyven aguarda a
+palavra “Zyven” para solicitar o token efêmero e iniciar a sessão Live. Tocar no
+ícone também inicia a voz; com a voz ativa, tocar novamente volta à espera pela
+chamada. No desktop, o app solicita acesso ao microfone ao entrar e cumprimenta
+Tuco por voz após a autorização. Frases
 de encerramento como “por hoje é só” pausam a sessão sem depender de uma resposta
 do modelo. O reconhecimento da palavra de chamada pode usar o serviço de fala do
 navegador; não se deve apresentá-lo como reconhecimento totalmente local ou
 disponível com o app fechado. Quando o navegador não oferece ou bloqueia esse
-recurso, o espectro permite iniciar a voz por toque.
+recurso, o ícone permite iniciar a voz por toque.
 
 ### Modelo de nova entrada
 

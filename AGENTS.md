@@ -54,6 +54,8 @@ Every screen must preserve the approved Zyven language:
 - Build every new interface mobile first: define the small-screen layout as the
   default, then enhance it for wider viewports. Check real mobile widths before
   delivery, including text wrapping, scrolling, safe areas, and 44px touch targets.
+- On phones, keep the viewport at its natural scale and form text at 16px or more
+  so focusing a field does not trigger iOS zoom.
 - Use shared Zyven controls for dates, selects, file actions, confirmation dialogs,
   and popovers. Native browser dropdowns, date pickers, alert/confirm dialogs,
   and raw file inputs must not be visible in the product UI. Extend the shared
@@ -67,6 +69,10 @@ Every screen must preserve the approved Zyven language:
   visibility jumps or layout flicker.
 - In stage execution, visually enclose each mandatory substep and all of its
   tasks/evidence. Keep loose tasks, schedules, and notes in separate sections.
+- On phones, present execution fronts as collapsed sections with large stage
+  targets. Open stage execution as an opaque full-screen view. The desktop
+  execution matrix remains available at wider widths. A loose demand can be
+  created in every applicable front with an explicit option.
 - In Implantações, label execution targets as **frentes de execução** in the UI.
   A front may be an organizational unit, a tax domain such as IPTU, or another
   project slice. Stage configuration owns its impact percentage (0–100% of the
@@ -94,17 +100,15 @@ Every screen must preserve the approved Zyven language:
 - The home screen uses a responsive bento grid to surface agenda, training,
   hydration, finances, and notifications. Show live data when available and
   describe missing integrations honestly instead of filling cards with mock data.
-- When voice is active, keep the spectrum visible as a borderless overlay at the
-  bottom on desktop and mobile. Tapping it opens the written Gemini conversation;
-  swiping up (or pressing Arrow Up while focused) does the same. A separate
-  control below the spectrum deactivates the microphone. When voice is off, hide
-  the spectrum and voice copy, and show the small Zyven orb at the left to open
-  the written chat. Place the attachment control at the right without covering
-  drawers, forms, or active content. Show the conversation as a half-screen sheet
-  on mobile. After authentication the app requests microphone access, connects to
-  Gemini Live and greets Tuco by voice once access is granted.
-  When voice is paused, the wake-word listener runs only while the app is open
-  and supported; saying “Zyven” reconnects Gemini Live. The opening greeting is
+- Keep one small Zyven icon at the lower left for voice. Tapping it starts voice
+  when inactive and pauses voice when active; animate audio inside the icon.
+  Swiping the icon up (or pressing Arrow Up while focused) opens the written chat.
+  Keep the attachment control at the right without covering active content.
+  Show the conversation as a half-screen sheet on mobile. On phones, start with
+  Gemini Live inactive and wait for “Zyven” through browser speech recognition
+  where supported; tapping the icon also starts Live. On desktop, authentication
+  may start Live and greet Tuco after microphone access is granted. The wake-word
+  listener runs only while the app is open and supported. The opening greeting is
   “Estou aqui, senhor.” Saying “bom dia”, “boa tarde”, “boa noite” or “resumo”
   requests a prepared summary of pending
   tasks, notices, training, hydration, and financial review, with missing

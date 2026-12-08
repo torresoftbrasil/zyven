@@ -28,7 +28,7 @@ describe('App', () => {
     expect(compiled.textContent).toContain('Z Y V E N');
   });
 
-  it('abre o chat pelo espectro e controla o microfone separadamente', async () => {
+  it('ativa a voz pelo ícone e abre o chat ao arrastar para cima', async () => {
     const fixture = TestBed.createComponent(App);
     await fixture.whenStable();
     const app = fixture.componentInstance;
@@ -38,20 +38,21 @@ describe('App', () => {
     expect(tela.querySelector('#tituloPainelDia')?.textContent).toBe('Olá Tuco.');
     expect(tela.querySelectorAll('.bento-card')).toHaveLength(6);
     const conectar = vi.spyOn(TestBed.inject(GeminiLive), 'connect').mockResolvedValue();
-    expect(tela.querySelector('.voice-spectrum')).toBeNull();
+    const esperar = vi.spyOn(TestBed.inject(GeminiLive), 'aguardarChamada').mockResolvedValue();
     (tela.querySelector('.zyven-orb') as HTMLButtonElement).click();
-    fixture.detectChanges();
-    expect(tela.querySelector('.chat-panel')).toBeTruthy();
-    expect(conectar).not.toHaveBeenCalled();
-
-    const microfone = tela.querySelector('.chat-header-actions button') as HTMLButtonElement;
-    microfone.click();
     expect(conectar).toHaveBeenCalledWith('VOZ', {});
     app.audioState.listening.set(true);
-    const usarTexto = vi.spyOn(TestBed.inject(GeminiLive), 'usarTexto');
-    microfone.click();
-    expect(usarTexto).toHaveBeenCalledOnce();
+    fixture.detectChanges();
+    (tela.querySelector('.zyven-orb') as HTMLButtonElement).click();
+    expect(esperar).toHaveBeenCalledOnce();
     expect(app.modoEntrada()).toBe('TEXTO');
+
+    app.iniciarArrasteNucleo({ clientY: 150, currentTarget: { setPointerCapture: () => undefined }, pointerId: 1 } as unknown as PointerEvent);
+    app.finalizarArrasteNucleo({ clientY: 80 } as PointerEvent);
+    app.clicarNucleo();
+    fixture.detectChanges();
+    expect(tela.querySelector('.chat-panel')).toBeTruthy();
+    expect(conectar).toHaveBeenCalledTimes(1);
   });
 
   it('mostra o progresso dos projetos e abre Implantações pelo card', async () => {
@@ -85,6 +86,23 @@ describe('App', () => {
 
     expect(preparar).toHaveBeenCalledOnce();
     expect(conectar).toHaveBeenCalledWith('VOZ', { cumprimentarAoEntrar: true });
+  });
+
+  it('inicia no celular aguardando Zyven, sem sessão Live automática', async () => {
+    const original = window.matchMedia;
+    window.matchMedia = vi.fn().mockReturnValue({ matches: true } as MediaQueryList);
+    try {
+      const fixture = TestBed.createComponent(App);
+      await fixture.whenStable();
+      const live = TestBed.inject(GeminiLive);
+      const esperar = vi.spyOn(live, 'aguardarChamada').mockResolvedValue();
+      const conectar = vi.spyOn(live, 'connect').mockResolvedValue();
+      fixture.componentInstance['iniciarSessao']('Tuco');
+      expect(esperar).toHaveBeenCalledOnce();
+      expect(conectar).not.toHaveBeenCalled();
+    } finally {
+      window.matchMedia = original;
+    }
   });
 
   it('reúne somente dados reais disponíveis para o resumo do dia', async () => {

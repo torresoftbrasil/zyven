@@ -107,7 +107,6 @@
     <button class="backdrop" [class.implantacoes-backdrop]="moduloAtivo() === 'implantacoes'" [class.closing]="painelFechando()" type="button" aria-label="Fechar painel" (click)="fecharPainel()"></button>
     <section class="workspace" [class.closing]="painelFechando()" [class.gym-fullscreen]="moduloAtivo() === 'academia'" [class.implantacoes-fullscreen]="moduloAtivo() === 'implantacoes'" aria-labelledby="tituloModulo">
       <div class="panel-scan" aria-hidden="true"></div>
-      <div class="panel-corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
       <header class="panel-header">
         <div><span>MOD // {{ codigoModulo() }}</span><h1 id="tituloModulo">{{ tituloModulo() }}</h1></div>
         <div class="actions">@if (moduloAtivo() === 'financeiro') { <button type="button" (click)="abrirImportacoes()">IMPORTAÇÕES</button> }@if (moduloAtivo() === 'integracoes') { <button type="button" (click)="abrirModal()">+ Incluir</button> }<button type="button" aria-label="Fechar" (click)="fecharPainel()">×</button></div>
@@ -251,15 +250,8 @@
     </section>
   }
   @if (!implantacoes()?.selecao() && !implantacoes()?.scannerMarco() && !chatAberto() && !modalAberto() && !importacoesAbertas() && !notificacoesAbertas() && !videoAberto()) {
-  <nav class="assistant-dock" [class.voice-idle]="!audioState.listening() && !audioState.armed()" aria-label="Controles de voz e conversa">
-    @if (audioState.listening() || audioState.armed()) {
-    <div class="voice-stack">
-      <button type="button" class="voice-spectrum" aria-label="Abrir conversa escrita com Zyven" title="Abrir conversa escrita" (pointerdown)="iniciarArrasteNucleo($event)" (pointerup)="finalizarArrasteNucleo($event)" (pointercancel)="cancelarArrasteNucleo()" (keydown)="teclaEspectro($event)" (click)="abrirChat()"><app-voice-waveform class="dock-waveform" /></button>
-      <button type="button" class="voice-mic-toggle" [class.active]="audioState.listening() || audioState.armed()" [attr.aria-pressed]="audioState.listening() || audioState.armed()" (click)="alternarVoz()">{{ audioState.listening() || audioState.armed() ? 'DESATIVAR MICROFONE' : 'ATIVAR MICROFONE' }}</button>
-    </div>
-    } @else {
-      <button type="button" class="zyven-orb" aria-label="Abrir conversa com Zyven" title="Conversar com Zyven" (click)="abrirChat()"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span></button>
-    }
+  <nav class="assistant-dock voice-idle" aria-label="Controles de voz e conversa">
+    <button type="button" class="zyven-orb" [class.voice-active]="vozAtiva()" [attr.aria-label]="vozAtiva() ? 'Desativar voz; arraste para cima para abrir o chat' : 'Ativar voz; arraste para cima para abrir o chat'" [attr.aria-pressed]="vozAtiva()" (pointerdown)="iniciarArrasteNucleo($event)" (pointerup)="finalizarArrasteNucleo($event)" (pointercancel)="cancelarArrasteNucleo()" (keydown)="teclaEspectro($event)" (click)="clicarNucleo()"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>@if (vozAtiva()) { <app-voice-waveform class="compact orb-waveform" /> }</button>
     <div class="attachment-control"><button type="button" class="attachment-trigger" aria-label="Adicionar arquivo ou foto" [attr.aria-expanded]="menuAnexosAberto()" (click)="menuAnexosAberto.set(!menuAnexosAberto())">+</button>@if (menuAnexosAberto()) { <div class="attachment-menu"><label>ESCOLHER ARQUIVO<input type="file" accept=".ofx,image/*" multiple (change)="escolherAnexo($event)"></label><label>TIRAR FOTO<input type="file" accept="image/*" capture="environment" (change)="escolherAnexo($event)"></label></div> }</div>
   </nav>
   }

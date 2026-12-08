@@ -1,6 +1,6 @@
 .backdrop{inset:0}
-.workspace.implantacoes-fullscreen{top:calc(70px + env(safe-area-inset-top));bottom:0;width:100%;height:auto;padding:24px clamp(18px,3vw,48px) 110px;border-radius:0}
+.workspace.implantacoes-fullscreen{top:0;bottom:0;width:100%;height:100dvh;padding:calc(18px + env(safe-area-inset-top)) clamp(18px,3vw,48px) max(28px,env(safe-area-inset-bottom));border-radius:0}
 .workspace.implantacoes-fullscreen{scrollbar-width:none;-ms-overflow-style:none}
 .workspace.implantacoes-fullscreen::-webkit-scrollbar{display:none}
 .workspace.implantacoes-fullscreen>.panel-header,.workspace.implantacoes-fullscreen>.panel-content{width:min(100%,1440px);margin-inline:auto}
-@media(max-width:640px){.workspace.implantacoes-fullscreen{top:calc(64px + env(safe-area-inset-top));padding:18px 14px calc(110px + env(safe-area-inset-bottom))}}
+@media(max-width:640px){.workspace.implantacoes-fullscreen{top:0;padding:calc(8px + env(safe-area-inset-top)) 14px max(18px,env(safe-area-inset-bottom))}}

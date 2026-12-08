@@ -56,6 +56,7 @@ export class App implements AfterViewInit, OnDestroy {
   readonly tempoImportacao = signal(0);
   readonly respostaComando = signal('');
   readonly modoEntrada = signal<'VOZ' | 'TEXTO'>('VOZ');
+  readonly vozAtiva = computed(() => this.audioState.listening() || ['CONECTANDO', 'PEDINDO MICROFONE'].includes(this.audioState.status()));
   readonly respostaTexto = computed(() => this.respostaComando() || this.geminiLive.erro() || this.geminiLive.respostaTexto());
   readonly comando = new FormControl('', { nonNullable: true });
   readonly chatAberto = signal(false);
@@ -151,6 +152,7 @@ export class App implements AfterViewInit, OnDestroy {
   private orbitaFrame = 0;
   private nucleoVisual?: NucleoVisual;
   private inicioArrasteNucleo = 0;
+  private ignorarCliqueNucleo = false;
   private respostaChatPendente = false;
   private pausaAte = 0;
   private readonly pausaInterval: number;
@@ -751,8 +753,17 @@ export class App implements AfterViewInit, OnDestroy {
   }
 
   alternarVoz(): void {
-    if (this.audioState.listening() || this.audioState.armed()) this.usarTexto();
+    if (this.vozAtiva()) {
+      this.modoEntrada.set('TEXTO');
+      this.respostaComando.set('');
+      void this.geminiLive.aguardarChamada();
+    }
     else this.iniciarVoz();
+  }
+
+  clicarNucleo(): void {
+    if (this.ignorarCliqueNucleo) { this.ignorarCliqueNucleo = false; return; }
+    this.alternarVoz();
   }
 
   usarTexto(): void {
@@ -770,6 +781,7 @@ export class App implements AfterViewInit, OnDestroy {
   }
   fecharChat(): void {
     if (!this.chatAberto() || this.chatFechando()) return;
+    this.ignorarCliqueNucleo = false;
     this.chatFechando.set(true);
     this.chatFecharTimer = window.setTimeout(() => {
       this.chatAberto.set(false);
@@ -783,6 +795,7 @@ export class App implements AfterViewInit, OnDestroy {
   }
   finalizarArrasteNucleo(evento: PointerEvent): void {
     if (this.inicioArrasteNucleo - evento.clientY > 32) {
+      this.ignorarCliqueNucleo = true;
       this.abrirChat();
     }
     this.inicioArrasteNucleo = 0;
@@ -1064,7 +1077,8 @@ export class App implements AfterViewInit, OnDestroy {
     this.mensagensChat.set([{ papel: 'zyven', texto: 'Olá Tuco.' }]);
     requestAnimationFrame(() => this.iniciarNucleoVisual());
     this.geminiLive.aquecerResumoMatinal();
-    this.iniciarVoz({ cumprimentarAoEntrar: true });
+    if (window.matchMedia?.('(max-width: 640px)').matches) void this.geminiLive.aguardarChamada();
+    else this.iniciarVoz({ cumprimentarAoEntrar: true });
     void this.carregarFinanceiro();
     void this.carregarTreinos();
     void this.avaliarNotificacoes();

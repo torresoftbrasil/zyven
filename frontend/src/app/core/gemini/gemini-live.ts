@@ -661,7 +661,7 @@ export class GeminiLive {
         const resultado = evento.results[indice];
         if (!resultado.isFinal) continue;
         const texto = resultado[0].transcript.trim();
-        const chamada = /\b(?:zyven|ziven|ziveno|zeiven)\b/i.exec(texto);
+        const chamada = /\b(?:zyven|ziven|zeiven|zaiven|zeven|siven|seven)\b/i.exec(texto);
         if (!chamada || !this.emEspera) continue;
         this.emEspera = false;
         this.pararReconhecimento();
@@ -676,14 +676,18 @@ export class GeminiLive {
     };
     reconhecimento.onend = () => {
       if (this.emEspera && this.reconhecimento === reconhecimento) {
-        window.setTimeout(() => { if (this.emEspera && this.reconhecimento === reconhecimento) this.iniciarReconhecimento(); }, 350);
+        window.setTimeout(() => { if (this.emEspera && this.reconhecimento === reconhecimento) this.iniciarReconhecimento(); }, 700);
       }
     };
     reconhecimento.onerror = evento => {
       if (evento.error === 'no-speech') return;
-      this.reconhecimento = undefined;
-      this.audioState.status.set('PAUSADO · TOQUE PARA RETOMAR');
       this.audioState.armed.set(false);
+      if (['not-allowed', 'service-not-allowed', 'audio-capture'].includes(evento.error)) {
+        this.reconhecimento = undefined;
+        this.audioState.status.set('CHAMADA INDISPONÍVEL · TOQUE PARA ATIVAR');
+      } else {
+        this.audioState.status.set('REINICIANDO CHAMADA ZYVEN');
+      }
     };
     this.reconhecimento = reconhecimento;
     try { reconhecimento.start(); this.audioState.armed.set(true); }

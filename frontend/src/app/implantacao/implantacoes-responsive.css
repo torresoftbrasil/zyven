@@ -1,3 +1,45 @@
 @media(min-width:761px){:host .impl-layout{grid-template-columns:210px minmax(0,1fr);gap:20px}:host .impl-project-nav{flex-direction:column;align-items:stretch;overflow:visible;padding:13px 9px;border-right:1px solid #7be8ff25;border-bottom:0}:host .impl-context{min-height:67px}:host .impl-matrix thead th:first-child,:host .impl-matrix tbody th{min-width:180px;width:180px}:host .impl-drawer-scrim{display:none}:host .impl-drawer{top:0;width:min(470px,100vw);border-top:0;border-left:1px solid #80dce86b}:host .impl-drawer-scroll{padding:18px 20px calc(100px + env(safe-area-inset-bottom))}}
 @media(max-width:380px){:host .impl-header{align-items:start;flex-direction:column}:host .impl-header button{width:100%}:host .impl-properties{grid-template-columns:1fr 1fr}:host .impl-properties label:first-child{grid-column:1/-1}}
 @media(min-width:761px){:host .impl-project-choice{width:100%;max-width:none;min-height:42px}}
+
+:host .impl-front-list{display:none}
+@media(max-width:760px){
+  :host .impl-shell{margin:8px 0 24px}
+  :host .impl-matrix-scroll{display:none}
+  :host .impl-matrix-intro{margin:20px 0 12px}
+  :host .impl-matrix-intro>span{display:none}
+  :host .impl-front-list{display:grid;gap:10px}
+  :host .impl-front{overflow:hidden;border:1px solid #6bd7e43d;border-radius:12px;background:#0b1d27}
+  :host .impl-front>summary{display:flex;align-items:center;gap:11px;min-height:68px;padding:13px 15px;list-style:none;cursor:pointer}
+  :host .impl-front>summary::-webkit-details-marker,:host .impl-stage-setup>summary::-webkit-details-marker{display:none}
+  :host .impl-front[open]{border-color:#7de4ef80;background:#0d2530}
+  :host .impl-front-name{flex:1;min-width:0;color:#effaff;font-size:16px;font-weight:550;overflow-wrap:anywhere}
+  :host .impl-front-count{flex:none;color:#8edcea;font:10px monospace;white-space:nowrap}
+  :host .impl-front-chevron{flex:none;color:#a7e9f3;font-size:20px;transition:transform .2s ease}
+  :host .impl-front[open] .impl-front-chevron{transform:rotate(180deg)}
+  :host .impl-front-body{display:grid;gap:8px;padding:10px 12px 14px;border-top:1px solid #7be8ff22}
+  :host .impl-front-actions{display:flex;align-items:center;gap:8px;min-height:44px}
+  :host .impl-front-actions button{min-height:44px;padding:0 10px;border:0;background:transparent;color:#8edcea;font:10px monospace;cursor:pointer}
+  :host .impl-front-actions button:last-child:not(:first-child){color:#e8a5b2}
+  :host .impl-front-stage{display:flex;align-items:center;gap:12px;width:100%;min-height:66px;padding:11px 13px;border:1px solid #7be8ff30;border-radius:9px;background:#102b36;color:#d8f5fa;text-align:left;cursor:pointer}
+  :host .impl-front-stage:disabled{opacity:.5;cursor:not-allowed}
+  :host .impl-front-stage-main{display:grid;flex:1;min-width:0;gap:5px}
+  :host .impl-front-stage-main strong{font-size:14px;font-weight:550;overflow-wrap:anywhere}
+  :host .impl-front-stage-main small{color:#9bbdc6;font-size:11px}
+  :host .impl-front-stage-progress{flex:none;color:#b5ecf4;font:12px monospace}
+  :host .impl-front-stage>span:last-child{font-size:22px}
+  :host .impl-front-add{min-height:54px;padding:0 15px;border:1px dashed #7be8ff60;border-radius:10px;background:#0c2029;color:#a6eaf2;text-align:left;font:11px monospace;cursor:pointer}
+  :host .impl-stage-setup{margin-top:5px;border-top:1px solid #7be8ff25}
+  :host .impl-stage-setup>summary{display:flex;justify-content:space-between;align-items:center;min-height:52px;padding:0 9px;color:#9ec7d0;font:11px monospace;cursor:pointer;list-style:none}
+  :host .impl-stage-setup>div{display:grid;gap:7px;padding:0 0 12px}
+  :host .impl-stage-setup button{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;padding:8px 12px;border:1px solid #7be8ff35;border-radius:8px;background:#0c2029;color:#e2f7fa;text-align:left;font:12px Manrope,Arial,sans-serif;cursor:pointer}
+  :host .impl-stage-setup button span{flex:none;color:#8bcbd7;font:9px monospace}
+  :host .impl-drawer{box-sizing:border-box;top:0;right:0;bottom:0;width:100vw;height:100dvh;border:0;background:#071820;box-shadow:none;overscroll-behavior:contain}
+  :host .impl-drawer>header{padding:calc(16px + env(safe-area-inset-top)) 16px 17px}
+  :host .impl-drawer-scroll{padding:16px 15px calc(24px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+  :host .impl-drawer h3{font-size:21px}
+  :host .impl-milestone summary{min-height:54px}
+  :host .impl-task{min-height:44px}
+  :host .impl-task-scope{display:flex;align-items:center;gap:9px;min-height:44px;color:#a7ccd5;font:11px Manrope,Arial,sans-serif;letter-spacing:0}
+  :host .impl-task-scope input{width:20px;min-height:20px}
+}

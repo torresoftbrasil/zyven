@@ -353,6 +353,20 @@ public class MatrizImplantacaoStore {
         return obter(projetoId);
     }
 
+    @Transactional
+    public Projeto criarTarefaTodasFrentes(UUID projetoId, UUID etapaId, String titulo) {
+        exigirEtapa(projetoId, etapaId);
+        List<UUID> frentes = jdbc.query("select u.id from unidadeimplantacao u join etapaimplantacao e on e.projetoid = u.projetoid and e.id = ? where u.projetoid = ? and (e.valetodasfrentes or exists (select 1 from aplicacaoetapafrente a where a.etapaid = e.id and a.unidadeid = u.id)) order by u.ordem",
+                (r, n) -> r.getObject("id", UUID.class), etapaId, projetoId);
+        if (frentes.isEmpty()) throw new IllegalArgumentException("Esta etapa não possui frentes aplicáveis");
+        for (UUID frente : frentes) {
+            Integer ordem = jdbc.queryForObject("select count(*) from atividadeimplantacao where etapaid = ? and unidadeid = ? and marcoid is null",
+                    Integer.class, etapaId, frente);
+            inserirAtividade(etapaId, frente, null, titulo.trim(), ordem == null ? 0 : ordem);
+        }
+        return obter(projetoId);
+    }
+
     private void inserirAtividade(UUID etapaId, UUID unidadeId, UUID marcoId, String titulo, int ordem) {
         jdbc.update("insert into atividadeimplantacao (id, etapaid, unidadeid, marcoid, titulo, tipo, prioridade, peso, ordem) values (?, ?, ?, ?, ?, 'VALIDACAO', 'MEDIA', 1, ?)",
                 UUID.randomUUID(), etapaId, unidadeId, marcoId, titulo, ordem);

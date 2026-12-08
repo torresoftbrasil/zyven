@@ -69,6 +69,9 @@ public class MatrizImplantacaoController {
     @PostMapping("/{projetoId}/etapas/{etapaId}/tarefas") public MatrizImplantacaoStore.Projeto tarefa(@PathVariable UUID projetoId, @PathVariable UUID etapaId, @Valid @RequestBody TarefaRequest request) {
         return store.criarTarefa(projetoId, etapaId, request.unidadeid(), request.marcoid(), request.titulo());
     }
+    @PostMapping("/{projetoId}/etapas/{etapaId}/tarefas/todasfrentes") public MatrizImplantacaoStore.Projeto tarefaTodasFrentes(@PathVariable UUID projetoId, @PathVariable UUID etapaId, @Valid @RequestBody TarefaTodasFrentesRequest request) {
+        return store.criarTarefaTodasFrentes(projetoId, etapaId, request.titulo());
+    }
     @DeleteMapping("/{projetoId}/tarefas/{tarefaId}") public MatrizImplantacaoStore.Projeto excluirTarefa(@PathVariable UUID projetoId, @PathVariable UUID tarefaId) {
         return store.excluirTarefa(projetoId, tarefaId);
     }
@@ -93,6 +96,7 @@ public class MatrizImplantacaoController {
     public record PadraoRequest(boolean padrao) { }
     public record ConclusaoRequest(boolean concluido) { }
     public record TarefaRequest(UUID unidadeid, UUID marcoid, @NotBlank @Size(max = 180) String titulo) { }
+    public record TarefaTodasFrentesRequest(@NotBlank @Size(max = 180) String titulo) { }
     public record EstadoRequest(@NotNull @Pattern(regexp = "PENDENTE|EM_ANDAMENTO|BLOQUEADA|CONCLUIDA") String estado) { }
     public record ImpedimentoRequest(boolean impeditiva) { }
     public record CelulaRequest(LocalDate datainicio, LocalDate prazo, @NotNull @DecimalMin("0.01") BigDecimal peso, String notas) { }
